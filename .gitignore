@@ -3,6 +3,7 @@
 __pycache__/
 .ipynb_checkpoints/
 .env
+*.pyc
 
 # Données brutes
 data/raw/*
@@ -15,7 +16,17 @@ data/interim/*
 # Données traitées
 data/processed/*
 !data/processed/.gitkeep
-!data/processed/dataset_catalogue_filtres.csv
 
 # Logs d'exécution
 *.log
+
+# Secrets Streamlit
+app/.streamlit/secrets.toml
+
+# Base des membres
+app/data/*.db
+app/data/*.db-wal
+app/data/*.db-shm
+
+# Index de recherche générés
+app/static/recherche_*.json

@@ -169,7 +169,7 @@ elif mode == 'sources':
             verifier(avant[cle] == apres[cle], f'Source locale inchangée : {cle}')
 elif mode == 'csv':
     base = lire('data/processed/catalogue.csv')
-    final = lire('data/processed/dataset_catalogue_filtres.csv')
+    final = lire('data/processed/catalogue_enrichi.csv')
     verifier(list(base.columns) == BASE, 'Schéma initial : 18 colonnes attendues')
     verifier(list(final.columns) == BASE + AJOUTS, 'Schéma final : 24 colonnes attendues')
     verifier(len(base) > 0 and len(base) == len(final), 'Catalogue non vide et nombre de films conservé')
@@ -220,7 +220,7 @@ elif mode == 'compare':
         print('[INFO] Sources différentes : égalité non exigible.')
         print('Sources modifiées:', [k for k in ma if ma[k] != mb[k]])
         sys.exit(3)
-    for nom in ('catalogue.csv','dataset_catalogue_filtres.csv'):
+    for nom in ('catalogue.csv','catalogue_enrichi.csv'):
         x, y = lire(a/nom), lire(b/nom)
         print(f'{nom}: {x.shape} contre {y.shape}')
         try:
@@ -284,7 +284,7 @@ PY
 
     nettoyer_generes() {
         local f
-        rm -f -- data/processed/catalogue.csv data/processed/dataset_catalogue_filtres.csv || return 1
+        rm -f -- data/processed/catalogue.csv data/processed/catalogue_enrichi.csv || return 1
         for f in "${INTERIM[@]}"; do rm -f -- "data/interim/$f" || return 1; done
     }
     negatif() {
@@ -296,7 +296,7 @@ PY
         rc=${PIPESTATUS[0]}
         mv -- "$fichier.test_absent" "$fichier" || fatal 'Restauration impossible.'
         echo "Code de retour : $rc (attendu : 1)"
-        if [[ "$rc" == 1 && ! -e data/processed/catalogue.csv && ! -e data/processed/dataset_catalogue_filtres.csv ]] && \
+        if [[ "$rc" == 1 && ! -e data/processed/catalogue.csv && ! -e data/processed/catalogue_enrichi.csv ]] && \
             grep -Fq 'Fichier source manquant' "controles/$nom.log" && grep -Fq "${fichier##*/}" "controles/$nom.log" && \
             ! grep -Fq '[TÉLÉCHARGEMENT]' "controles/$nom.log"; then
             noter OK "$nom : arrêt avant téléchargement"
@@ -317,14 +317,14 @@ PY
         if "$PYTHON" controles/verifier.py manifest "$dossier/apres.json" && \
             "$PYTHON" controles/verifier.py sources "$dossier/avant.json" "$dossier/apres.json" "$force" "$dossier/execution.log" && \
             "$PYTHON" controles/verifier.py csv "$interim" && \
-            cp data/processed/{catalogue,dataset_catalogue_filtres}.csv "$dossier/"; then
+            cp data/processed/{catalogue,catalogue_enrichi}.csv "$dossier/"; then
             noter OK "$nom"
         else noter KO "$nom : contrôles complémentaires"; fi
     }
     comparer() {
         local a=$1 b=$2 rc
         echo "=== COMPARAISON : $a / $b ==="
-        if [[ ! -f controles/$a/dataset_catalogue_filtres.csv || ! -f controles/$b/dataset_catalogue_filtres.csv ]]; then noter SKIP "$a / $b : résultat indisponible"; return; fi
+        if [[ ! -f controles/$a/catalogue_enrichi.csv || ! -f controles/$b/catalogue_enrichi.csv ]]; then noter SKIP "$a / $b : résultat indisponible"; return; fi
         "$PYTHON" controles/verifier.py compare "controles/$a" "controles/$b"
         rc=$?
         case $rc in 0) noter OK "$a / $b";; 3) noter SKIP "$a / $b : sources différentes";; *) noter KO "$a / $b : divergence à sources identiques";; esac

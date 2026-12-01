@@ -18,7 +18,7 @@ _DOSSIER_NOTEBOOKS = _RACINE_PROJET / 'notebooks'
 
 CHEMIN_CREATION = _DOSSIER_NOTEBOOKS / '01_creation_catalogue.ipynb'
 CHEMIN_ENRICHISSEMENT = _DOSSIER_NOTEBOOKS / '02_enrichissement_catalogue.ipynb'
-CHEMIN_RESULTAT = _RACINE_PROJET / 'data' / 'processed' / 'dataset_catalogue_filtres.csv'
+CHEMIN_RESULTAT = _RACINE_PROJET / 'data' / 'processed' / 'catalogue_enrichi.csv'
 
 
 class NotebookClientVerbeux(NotebookClient):
@@ -132,6 +132,7 @@ def main(argv: list[str]) -> int:
     debut = perf_counter()
     print('=== Forward to the Past — Construction du catalogue ===', flush=True)
     print(f"Mode : {'interim' if args.interim else 'raw'}", flush=True)
+    
 
     etape = 'Création du catalogue'
     try:
