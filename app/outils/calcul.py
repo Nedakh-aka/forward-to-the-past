@@ -16,13 +16,13 @@ def proximite(valeurs, ref, ecart_max) -> np.ndarray:
     return np.nan_to_num(np.maximum(0, 1 - np.abs(valeurs - ref) / max(ecart_max, 1e-9)), nan=0.0)
 
 
-def ramener_entre_0_et_1(x: np.ndarray, exclure=None) -> np.ndarray:
-    """Divise par le maximum (le meilleur vaut 1) ; « exclure » met d'abord ces positions à 0."""
-    x = np.asarray(x, dtype=float).copy()
+def normaliser_par_maximum(x: np.ndarray, exclure: int | np.ndarray | None = None) -> np.ndarray:
+    """Normalise des valeurs non négatives par leur maximum après mise à zéro des positions exclues."""
+    valeurs = x.astype(float)
     if exclure is not None:
-        x[exclure] = 0
-    m = x.max() if len(x) else 0
-    return x / m if m > 0 else x
+        valeurs[exclure] = 0
+    maximum = valeurs.max() if len(valeurs) else 0
+    return valeurs / maximum if maximum > 0 else valeurs
 
 
 def rang_percentile(x: np.ndarray) -> np.ndarray:

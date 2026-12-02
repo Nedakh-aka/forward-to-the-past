@@ -44,7 +44,7 @@ from demo.profils import (
 from donnees import base, membres, securite
 from donnees.catalogue import Catalogue, lire_catalogue
 from medias import avatars
-from outils.calcul import proximite, ramener_entre_0_et_1
+from outils.calcul import proximite, normaliser_par_maximum
 
 
 def _ascii(s: str) -> str:
@@ -205,7 +205,7 @@ def _envies(gen: _Generation, p: dict):
     ancres = _gumbel_top(rng, np.where(np.isin(cat.df["genre"].to_numpy(), pr["genres"]), 3.0, 0)
                          + cat.pop * 2, 2) if not (p["demo"] and p["demo"].get("favoris")) \
         else [cat.position[t] for t in p["demo"]["favoris"][:2]]
-    sim_ancres = ramener_entre_0_et_1(np.max([cat.sim_resume(a) for a in ancres], axis=0))
+    sim_ancres = normaliser_par_maximum(np.max([cat.sim_resume(a) for a in ancres], axis=0))
     meme_real = np.zeros(cat.n)
     for a in ancres:
         for r in cat.real[a]:

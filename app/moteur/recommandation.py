@@ -19,7 +19,7 @@ from donnees.catalogue import Catalogue
 from moteur.communaute import Communaute
 from moteur.profil_membre import Profil, gouts, poids_recence
 from moteur.selection import selectionner
-from outils.calcul import proximite, ramener_entre_0_et_1
+from outils.calcul import proximite, normaliser_par_maximum
 
 
 @dataclass
@@ -65,10 +65,10 @@ def similaires(cat: Catalogue, i: int, p: dict, comm: Communaute | None = None, 
         "genre": ((cat.genre_code == cat.genre_code[i]) & (cat.genre_code[i] >= 0)).astype(float),
         "epoque": proximite(cat.annee, cat.annee[i], p["tolerance"]),
         "duree": proximite(cat.duree, cat.duree[i], 60),
-        "histoire": ramener_entre_0_et_1(cat.sim_resume(i), exclure=i),
-        "casting": ramener_entre_0_et_1(credit_commun(cat.acteurs[i], cat.index_acteurs, cat.tailles_acteurs, cat.poids_acteur), exclure=i),
-        "realisation": ramener_entre_0_et_1(credit_commun(cat.real[i], cat.index_real, cat.tailles_real), exclure=i),
-        "communaute": ramener_entre_0_et_1(comm.item(i), exclure=i) if comm else np.zeros(cat.n),
+        "histoire": normaliser_par_maximum(cat.sim_resume(i), exclure=i),
+        "casting": normaliser_par_maximum(credit_commun(cat.acteurs[i], cat.index_acteurs, cat.tailles_acteurs, cat.poids_acteur), exclure=i),
+        "realisation": normaliser_par_maximum(credit_commun(cat.real[i], cat.index_real, cat.tailles_real), exclure=i),
+        "communaute": normaliser_par_maximum(comm.item(i), exclure=i) if comm else np.zeros(cat.n),
         "qualite": cat.qualite,
         "popularite": (cat.pop - 0.5) * 2,
         "francais": cat.fr.astype(float),
@@ -97,10 +97,9 @@ def pour_toi(cat: Catalogue, pr: Profil, p: dict, comm: Communaute | None = None
     comp_histoire, penalite = _critere_histoire(cat, sig, w, neg, wn, ctx)
     comp_casting, comp_real = _criteres_casting_realisation(cat, sig, w, ctx)
     comp_comm = _critere_communaute(cat, pr, comm, aimes, w, ctx)
-    exclus_norm = sig if len(sig) else None
     comp = {"genre": comp_genre, "epoque": comp_epoque, "duree": comp_duree, "histoire": comp_histoire,
-            "casting": ramener_entre_0_et_1(comp_casting, exclure=exclus_norm),
-            "realisation": ramener_entre_0_et_1(comp_real, exclure=exclus_norm),
+            "casting": normaliser_par_maximum(comp_casting, exclure=sig),
+            "realisation": normaliser_par_maximum(comp_real, exclure=sig),
             "communaute": comp_comm, "qualite": cat.qualite, "popularite": (cat.pop - 0.5) * 2,
             "francais": cat.fr.astype(float)}
     poids = _poids_du_membre(p, pr, wd)
@@ -164,7 +163,7 @@ def _critere_histoire(cat: Catalogue, sig, w, neg, wn, ctx: dict) -> tuple:
     if len(sig):
         S = (cat.tfidf[sig] @ cat.tfidf.T).toarray() * w[:, None]
         S[:, sig] = 0
-        comp_histoire = ramener_entre_0_et_1(S.max(axis=0))
+        comp_histoire = normaliser_par_maximum(S.max(axis=0))
         ctx["graine_histoire"] = sig[S.argmax(axis=0)]
     else:
         comp_histoire = np.zeros(cat.n)
@@ -197,8 +196,7 @@ def _critere_communaute(cat: Catalogue, pr: Profil, comm: Communaute | None, aim
     """Communauté : membres aux goûts proches (les j'aime récents comptent plus)."""
     if comm is not None and len(aimes):
         brut, voisins = comm.membre(aimes, exclure_uid=pr.uid, poids=w[:len(aimes)])
-        brut[aimes] = 0
-        comp_comm = ramener_entre_0_et_1(brut)
+        comp_comm = normaliser_par_maximum(brut, exclure=aimes)
         ctx["voisins"] = voisins
     else:
         comp_comm = np.zeros(cat.n)
