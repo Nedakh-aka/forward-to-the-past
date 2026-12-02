@@ -27,7 +27,7 @@ from interface.cartes_membres import carte_membre_html, grille_avatars
 from interface.mise_en_page import colonnes, section
 from interface.tuiles import tuile
 from medias import avatars
-from moteur.profil_membre import gouts
+from moteur.profil_membre import distribution_gouts_genres
 from outils.texte import date_fr
 
 
@@ -150,7 +150,7 @@ def _adn_html(ctx, ss) -> str:
     decs = puces([DECENNIE_LIB.get(d, str(d)) for d in sorted(ss.pf_dec or [])], "teal")
     duree = puces([LIBELLES_FORMAT.get(ss.pf_format or "indifferent", "")], "rose")
     ligne = puces([LIBELLES_ORIGINE.get(ss.pf_origine or "indifferent", ""), LIBELLES_STYLE_PROFIL.get(ss.pf_style or "indifferent", "")], "rose")
-    repartition = gouts(ctx.cat, ctx.profil, ctx.p)
+    repartition = distribution_gouts_genres(ctx.cat, ctx.profil, ctx.p)
     parts = sorted(((ctx.cat.genres[k], float(v)) for k, v in enumerate(repartition) if v >= 0.04), key=lambda x: -x[1])
     wd, wh = float(ctx.p["declare"]), float(ctx.p["historique"])
     dosage = f"{100 * wd / ((wd + wh) or 1):.0f} % tes choix · {100 * wh / ((wd + wh) or 1):.0f} % tes réactions ❤️ ➕ 🤮 🎟️"

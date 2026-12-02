@@ -52,8 +52,16 @@ COMPOSANTES = ("genre", "epoque", "duree", "histoire", "casting", "realisation",
                "popularite", "francais")
 LIBELLES = {k: lib for k, lib, *_ in REGLAGES}
 
-# Mode « Pour toi » : force d'un rejet, durées visées par format, décennies proposées
+# Intensité des signaux du membre
 FORCE_REJET = 1.0  # un « pas pour moi » efface l’équivalent d’un j’aime récent du même genre
+FORCE_LIKE = 1.0
+FORCE_NOTE_4 = 1.0
+FORCE_NOTE_5 = 1.5
+FORCE_LISTE = 0.35
+
+BASE_DEMI_VIE_RECENCE = 40.0
+
+# Mode « Pour toi » : durées visées par format, décennies proposées
 FORMATS_DUREE = {"court": (90, 25), "standard": (110, 25), "long": (145, 40)}
 DECENNIES = list(range(1960, 2020, 10))
 

@@ -1,9 +1,7 @@
-"""Profil d'un membre pour le moteur : goûts déclarés à l'inscription + signaux laissés dans l'app (❤️, notes, ➕, 🤮),
-avec plus de poids pour les actions récentes ; répartition de ses goûts par genre.
+"""Construction du profil des membres et calcul de leurs préférences.
 
-Utilise     : config (reglages_moteur), donnees (catalogue)
-Utilisé par : etat (contexte), moteur (evaluation, recommandation), vues (auth, profil),
-              vues/admin (onglet_membres, onglet_reglages, simulation)
+Combine les préférences déclarées et les interactions avec les films.
+Les interactions sont pondérées selon leur intensité et leur récence.
 """
 from __future__ import annotations
 
@@ -11,107 +9,319 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from config.reglages_moteur import FORCE_REJET
+from config.reglages_moteur import (
+    BASE_DEMI_VIE_RECENCE,
+    FORCE_LIKE,
+    FORCE_LISTE,
+    FORCE_NOTE_4,
+    FORCE_NOTE_5,
+    FORCE_REJET,
+)
 from donnees.catalogue import Catalogue
+from outils.calcul import normaliser_par_somme
 
 
 @dataclass
 class Profil:
-    """Le membre vu par le moteur : préférences déclarées et signaux laissés dans l'app
-    (films désignés par leur position dans le catalogue).
+    """Représente les préférences déclarées et les interactions d'un membre.
+
+    Les films sont identifiés par leur position dans le catalogue.
+    Les listes signaux, force et dates sont alignées.
+    Les listes detestes et dates_neg sont également alignées.
     """
-    genres: list = field(default_factory=list)
-    decennies: list = field(default_factory=list)
+    genres: list[str] = field(default_factory=list)
+    decennies: list[int] = field(default_factory=list)
     format_duree: str = "indifferent"
     origine: str = "indifferent"
     style: str = "indifferent"
-    aimes: list = field(default_factory=list)       # indices catalogue (j'aime + notes ≥ 4)
-    detestes: list = field(default_factory=list)    # pas pour moi + notes ≤ 2
-    vus: set = field(default_factory=set)
-    liste: set = field(default_factory=set)
+
+     # Interactions avec les films
+    aimes: list[int] = field(default_factory=list)
+    detestes: list[int] = field(default_factory=list)
+    vus: set[int] = field(default_factory=set)
+    liste: set[int] = field(default_factory=set)
+
     uid: int | None = None
-    signaux: list = field(default_factory=list)     # aimés puis « à voir » : tout ce qui dit « j'ai envie de ça »
-    force: list = field(default_factory=list)       # 1.5 note 5★, 1 j'aime / 4★, 0.35 « à voir »
-    dates: list = field(default_factory=list)       # date de chaque signal (récence)
-    dates_neg: list = field(default_factory=list)   # date de chaque « pas pour moi »
+
+    # Signaux positifs : films aimés puis films à voir non aimés et non rejetés
+    signaux: list[int] = field(default_factory=list)
+    force: list[float] = field(default_factory=list)
+    dates: list[str] = field(default_factory=list)
+
+    # Dates des signaux négatifs
+    dates_neg: list[str] = field(default_factory=list)
 
 
-def profil_membre(cat: Catalogue, prefs: dict, inter: dict, uid=None) -> Profil:
-    """Construit le profil à partir des préférences déclarées et des interactions {type: {tconst: valeur}}."""
-    pos = lambda t: cat.position.get(t)  # noqa: E731
-    dates = inter.get("_dates", {})
-    notes = inter.get("note", {})
-    force = _force_des_films_aimes(inter, notes)
-    aimes_t = [t for t in force if pos(t) is not None]
-    neg_t = list(dict.fromkeys([t for t in inter.get("dislike", {})] + [t for t, v in notes.items() if v and v <= 2]))
-    neg_t = [t for t in neg_t if pos(t) is not None and t not in force]
-    liste_t = [t for t in inter.get("liste", {}) if pos(t) is not None and t not in force and t not in neg_t]
-    vus = {pos(t) for typ in ("vu", "note", "like", "dislike") for t in inter.get(typ, {})}
+def profil_membre(
+    catalogue: Catalogue,
+    preferences: dict,
+    interactions: dict,
+    uid: int | None = None,
+) -> Profil:
+    """Construit le profil d'un membre à partir de ses préférences et interactions."""
+    positions = catalogue.position
+    dates = interactions.get("_dates", {})
+    notes = interactions.get("note", {})
+
+    force_aimes = _force_des_films_aimes(interactions, notes)
+
+    aimes = _films_aimes(positions, force_aimes)
+    detestes = _films_detestes(positions, interactions, notes, force_aimes)
+    liste = _films_a_voir(positions, interactions)
+    vus = _films_vus(positions, interactions)
+
+    signaux, forces, dates_signaux = _construire_signaux(
+        aimes,
+        detestes,
+        liste,
+        force_aimes,
+        dates,
+    )
+
     return Profil(
-        genres=prefs.get("genres", []),
-        decennies=[int(d) for d in prefs.get("decennies", [])],
-        format_duree=prefs.get("format_duree", "indifferent"),
-        origine=prefs.get("origine", "indifferent"),
-        style=prefs.get("style", "indifferent"),
-        aimes=[pos(t) for t in aimes_t],
-        detestes=[pos(t) for t in neg_t],
-        vus={j for j in vus if j is not None},
-        liste={pos(t) for t in inter.get("liste", {}) if pos(t) is not None},
+        genres=preferences["genres"],
+        decennies=[int(decennie) for decennie in preferences["decennies"]],
+        format_duree=preferences["format_duree"],
+        origine=preferences["origine"],
+        style=preferences["style"],
+        aimes=[positions[tconst] for tconst in aimes],
+        detestes=[positions[tconst] for tconst in detestes],
+        vus={positions[tconst] for tconst in vus},
+        liste={positions[tconst] for tconst in liste},
         uid=uid,
-        signaux=[pos(t) for t in aimes_t + liste_t],
-        force=[force[t] for t in aimes_t] + [0.35] * len(liste_t),
-        dates=[dates.get(t, "") for t in aimes_t + liste_t],
-        dates_neg=[dates.get(t, "") for t in neg_t],
+        signaux=[positions[tconst] for tconst in signaux],
+        force=forces,
+        dates=dates_signaux,
+        dates_neg=[dates.get(tconst, "") for tconst in detestes],
     )
 
 
-def _force_des_films_aimes(inter: dict, notes: dict) -> dict:
-    """Film → intensité du signal positif : 1 pour un j'aime ou une note 4★, 1,5 pour une note 5★."""
-    force = {}
-    for t in inter.get("like", {}):
-        force[t] = max(force.get(t, 0), 1.0)
-    for t, v in notes.items():
-        if (v or 0) >= 4:
-            force[t] = max(force.get(t, 0), 1.5 if v >= 5 else 1.0)
-    return force
+def _force_des_films_aimes(
+    interactions: dict,
+    notes: dict[str, float | None],
+) -> dict[str, float]:
+    """Associe aux films aimés une intensité de signal positif."""
+    forces = {}
+
+    for tconst in interactions.get("like", {}):
+        forces[tconst] = FORCE_LIKE
+
+    for tconst, note in notes.items():
+        if note is None:
+            continue
+
+        if note >= 5:
+            forces[tconst] = FORCE_NOTE_5
+        elif note >= 4:
+            forces[tconst] = FORCE_NOTE_4
+
+    return forces
 
 
-def poids_recence(dates: list, recence: float) -> np.ndarray:
-    """Poids 1 pour l'action la plus récente, divisé par 2 toutes les « 40 / réactivité » actions (0 = pas d'effet)."""
-    n = len(dates)
-    if not n:
-        return np.zeros(0)
-    if recence <= 0:
-        return np.ones(n)
-    ordre = sorted(range(n), key=lambda k: (dates[k] or "", k), reverse=True)  # du plus récent au plus ancien
-    rang = np.empty(n)
-    rang[ordre] = np.arange(n)
-    return 0.5 ** (rang / (40.0 / recence))
+def _films_aimes(
+    positions: dict[str, int],
+    forces: dict[str, float],
+) -> list[str]:
+    """Retourne les identifiants des films aimés présents dans le catalogue."""
+    return [tconst for tconst in forces if tconst in positions]
 
 
-def gouts(cat: Catalogue, pr: Profil, p: dict) -> np.ndarray:
-    """Répartition des goûts du membre par genre (somme = 1) : déclarés + signaux récents − « pas pour moi »."""
-    G = len(cat.genres)
-    decl = np.zeros(G)
-    for g in pr.genres:
-        if g in cat.genres:
-            decl[cat.genres.index(g)] = 1
-    decl = decl / decl.sum() if decl.sum() else decl
-    rec = float(p.get("recence", 0))
-    sig = np.array(pr.signaux, dtype=int)
-    if not len(sig):
-        return decl
-    w = np.asarray(pr.force, float) * poids_recence(pr.dates, rec)
-    gc = cat.genre_code[sig]
-    hist = np.bincount(gc[gc >= 0], weights=w[gc >= 0], minlength=G)
-    neg = np.array(pr.detestes, dtype=int)
-    if len(neg):
-        wn = poids_recence(pr.dates_neg, rec)
-        gn = cat.genre_code[neg]
-        hist = np.maximum(hist - FORCE_REJET * np.bincount(gn[gn >= 0], weights=wn[gn >= 0], minlength=G), 0)
-    hist = hist / hist.sum() if hist.sum() else hist
-    wd, wh = float(p["declare"]), float(p["historique"])
-    if not decl.sum():
-        wd = 0.0
-    t = (wd * decl + wh * hist) / ((wd + wh) or 1.0)
-    return t / t.sum() if t.sum() else t
+def _films_detestes(
+    positions: dict[str, int],
+    interactions: dict,
+    notes: dict[str, float | None],
+    forces: dict[str, float],
+) -> list[str]:
+    """Retourne les films rejetés ou mal notés, sans signal positif."""
+    rejets = list(interactions.get("dislike", {}))
+
+    mauvaises_notes = [
+        tconst for tconst, note in notes.items()
+        if note is not None and note != 0 and note <= 2
+    ]
+
+    detestes = list(dict.fromkeys(rejets + mauvaises_notes))
+
+    return [
+        tconst for tconst in detestes
+        if tconst in positions and tconst not in forces
+    ]
+
+
+def _films_a_voir(
+    positions: dict[str, int],
+    interactions: dict,
+) -> list[str]:
+    """Retourne les identifiants des films à voir présents dans le catalogue."""
+    return [
+        tconst for tconst in interactions.get("liste", {})
+        if tconst in positions
+    ]
+
+
+def _films_vus(
+    positions: dict[str, int],
+    interactions: dict,
+) -> set[str]:
+    """Retourne les identifiants des films considérés comme déjà vus."""
+    vus = set()
+
+    for type_interaction in ("vu", "note", "like", "dislike"):
+        for tconst in interactions.get(type_interaction, {}):
+            if tconst in positions:
+                vus.add(tconst)
+
+    return vus
+
+
+def _construire_signaux(
+    aimes: list[str],
+    detestes: list[str],
+    liste: list[str],
+    forces_aimes: dict[str, float],
+    dates: dict[str, str],
+) -> tuple[list[str], list[float], list[str]]:
+    """Construit les listes alignées des signaux positifs, forces et dates."""
+    liste_signaux = [
+        tconst for tconst in liste
+        if tconst not in aimes and tconst not in detestes
+    ]
+
+    signaux = aimes + liste_signaux
+
+    forces = [forces_aimes[tconst] for tconst in aimes]
+    forces.extend([FORCE_LISTE] * len(liste_signaux))
+
+    dates_signaux = [dates.get(tconst, "") for tconst in signaux]
+
+    return signaux, forces, dates_signaux
+
+
+def poids_recence(dates: list[str], recence: float) -> np.ndarray:
+    """Pondère les interactions selon leur rang d'ancienneté.
+
+    L'interaction la plus récente reçoit un poids de 1.
+    Le poids décroît exponentiellement avec le rang d'ancienneté.
+    Une réactivité nulle attribue un poids de 1 à toutes les interactions.
+
+    La récence doit être finie et positive ou nulle.
+    """
+    nombre_dates = len(dates)
+
+    ordre = sorted(
+        range(nombre_dates),
+        key=lambda indice: (dates[indice], indice),
+        reverse=True,
+    )
+
+    rangs = np.empty(nombre_dates)
+    rangs[ordre] = np.arange(nombre_dates)
+
+    exposants = rangs * recence / BASE_DEMI_VIE_RECENCE
+
+    return 0.5 ** exposants
+
+
+def distribution_gouts_genres(
+    catalogue: Catalogue,
+    profil: Profil,
+    parametres: dict,
+) -> np.ndarray:
+    """Calcule la distribution des goûts du membre par genre.
+
+    Combine les préférences déclarées et les préférences déduites
+    des interactions. En l'absence de signaux positifs, seules les
+    préférences déclarées sont prises en compte.
+    """
+    gouts_declares = _gouts_declares(catalogue, profil)
+
+    if not profil.signaux:
+        return gouts_declares
+
+    gouts_historiques = _gouts_historiques(
+        catalogue,
+        profil,
+        float(parametres["recence"]),
+    )
+
+    return _combiner_gouts(
+        gouts_declares,
+        gouts_historiques,
+        float(parametres["declare"]),
+        float(parametres["historique"]),
+    )
+
+
+def _gouts_declares(
+    catalogue: Catalogue,
+    profil: Profil,
+) -> np.ndarray:
+    """Répartit uniformément les poids entre les genres déclarés du membre."""
+    nombre_genres = len(catalogue.genres)
+    distribution = np.zeros(nombre_genres)
+
+    for genre in profil.genres:
+        if genre in catalogue.genres:
+            indice = catalogue.genres.index(genre)
+            distribution[indice] = 1.0
+
+    return normaliser_par_somme(distribution)
+
+
+def _gouts_historiques(
+    catalogue: Catalogue,
+    profil: Profil,
+    recence: float,
+) -> np.ndarray:
+    """Calcule la distribution des goûts à partir des interactions du membre."""
+    nombre_genres = len(catalogue.genres)
+
+    # Signaux positifs
+    signaux = np.array(profil.signaux, dtype=int)
+    forces = np.asarray(profil.force, dtype=float)
+    poids_positifs = forces * poids_recence(profil.dates, recence)
+
+    genres_positifs = catalogue.genre_code[signaux]
+    genres_valides = genres_positifs >= 0
+
+    distribution_positive = np.bincount(
+        genres_positifs[genres_valides],
+        weights=poids_positifs[genres_valides],
+        minlength=nombre_genres,
+    )
+
+    # Signaux négatifs
+    detestes = np.array(profil.detestes, dtype=int)
+    poids_negatifs = poids_recence(profil.dates_neg, recence)
+
+    genres_negatifs = catalogue.genre_code[detestes]
+    genres_valides = genres_negatifs >= 0
+
+    distribution_negative = np.bincount(
+        genres_negatifs[genres_valides],
+        weights=poids_negatifs[genres_valides],
+        minlength=nombre_genres,
+    )
+
+    # Application des rejets
+    distribution = np.maximum(
+        distribution_positive - FORCE_REJET * distribution_negative,
+        0,
+    )
+
+    return normaliser_par_somme(distribution)
+
+
+def _combiner_gouts(
+    gouts_declares: np.ndarray,
+    gouts_historiques: np.ndarray,
+    poids_declares: float,
+    poids_historique: float,
+) -> np.ndarray:
+    """Combine les distributions déclarée et historique selon leurs poids."""
+    distribution = (
+        poids_declares * gouts_declares
+        + poids_historique * gouts_historiques
+    )
+
+    return normaliser_par_somme(distribution)

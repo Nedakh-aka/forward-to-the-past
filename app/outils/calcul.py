@@ -18,6 +18,14 @@ def normaliser_par_maximum(x: np.ndarray, exclure: int | np.ndarray | None = Non
     return valeurs / maximum if maximum > 0 else valeurs
 
 
+def normaliser_par_somme(x: np.ndarray) -> np.ndarray:
+    """Normalise un tableau de valeurs positives ou nulles pour obtenir
+    une somme égale à 1. Un tableau de somme nulle reste inchangé.
+    """
+    total = x.sum()
+    return x / total if total > 0 else x
+
+
 def rang_percentile(x: np.ndarray) -> np.ndarray:
     """Calcule les rangs percentiles, avec attribution du rang moyen aux ex æquo."""
     return rankdata(x, method="average") / len(x)

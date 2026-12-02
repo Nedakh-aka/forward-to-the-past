@@ -51,13 +51,13 @@ LANGUES = {
     "tr": "Turc",
     "hi": "Hindi",
     "he": "Hébreu",
-    "hu": "Hongrois"
+    "hu": "Hongrois",
 }
 ORIGINES_PRODUCTION = {
     "Prod_100%_France": "100 % française",
     "Co_production_Française": "Coproduction française",
     "Étrangère": "Étrangère",
-    "Origine inconnue": "Origine inconnue"
+    "Origine inconnue": "Origine inconnue",
 }
 
 # Période couverte par le catalogue (curseurs « Période » et « année de destination », bannière d'accueil)

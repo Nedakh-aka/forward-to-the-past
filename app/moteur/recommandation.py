@@ -17,7 +17,7 @@ import pandas as pd
 from config.reglages_moteur import COMPOSANTES, DECENNIES, FORMATS_DUREE
 from donnees.catalogue import Catalogue
 from moteur.communaute import Communaute
-from moteur.profil_membre import Profil, gouts, poids_recence
+from moteur.profil_membre import Profil, distribution_gouts_genres, poids_recence
 from moteur.selection import selectionner
 from outils.calcul import proximite, normaliser_par_maximum
 
@@ -119,7 +119,7 @@ def _melange(decl, hist, wd: float, wh: float, sig):
 
 def _critere_genre(cat: Catalogue, pr: Profil, p: dict, ctx: dict) -> tuple:
     """Genres : répartition des goûts (déclarés + signaux pondérés − rejets). Renvoie (critère, cible de diversité)."""
-    repartition = gouts(cat, pr, p)
+    repartition = distribution_gouts_genres(cat, pr, p)
     g_aff = repartition / repartition.max() if repartition.max() > 0 else repartition
     comp_genre = np.where(cat.genre_code >= 0, g_aff[np.maximum(cat.genre_code, 0)], 0)
     cible = {k: float(v) for k, v in enumerate(repartition) if v >= 0.06}
