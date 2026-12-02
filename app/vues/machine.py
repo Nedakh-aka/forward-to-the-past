@@ -32,7 +32,7 @@ from interface.time_circuits import circuits_temps, moment
 from medias.affiches import url_affiche
 from moteur.explications import pourquoi
 from moteur.recommandation import pour_toi, similaires
-from outils.texte import annee_entre_parentheses, format_entrees
+from outils.texte import format_entrees
 
 
 def afficher(ctx):
@@ -76,7 +76,7 @@ def _tu_as_aime(ctx):
     exclure = list(ctx.connus()) if masquer else []
     res = similaires(cat, i, ctx.p, ctx.comm, exclure=[k for k in exclure if k != i])
     f = cat.film(i)
-    st.caption(f"Tu as choisi **{f['titre']}**{annee_entre_parentheses(f['annee'])} — voici tes {len(res.indices)} films à découvrir :")
+    st.caption(f"Tu as choisi **{f['titre']}** ({f['annee']}) — voici tes {len(res.indices)} films à découvrir :")
     grille(cat, res.indices, "machine", "reco_machine", res=res, inter=ctx.inter, raisons=True)
     with st.expander("🧠 Comment le moteur a décidé (décomposition des scores)"):
         _graphe_decomposition(cat, res)

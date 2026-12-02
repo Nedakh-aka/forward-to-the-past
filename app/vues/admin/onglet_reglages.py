@@ -31,7 +31,6 @@ from interface.jaquettes import jaquettes
 from interface.mise_en_page import colonnes, section, selon_ecran
 from moteur.profil_membre import profil_membre
 from moteur.recommandation import pour_toi, similaires
-from outils.texte import annee_entre_parentheses
 from vues.admin.comparaison import bilan_html, comparer_classements
 
 
@@ -142,7 +141,7 @@ def _apercu(ctx, avant: dict, apres: dict):
             depart = cat.position[ss.ap_film_t]
             r_av = similaires(cat, depart, avant, ctx.comm, n=n_aff)
             r_ap = similaires(cat, depart, apres, ctx.comm, n=n_aff)
-            st.html(f'<div class="fj-label">Film de départ <span>{escape(cat.df.titre[depart])}{annee_entre_parentheses(cat.annee[depart])}'
+            st.html(f'<div class="fj-label">Film de départ <span>{escape(cat.df.titre[depart])} ({cat.annee[depart]})'
                     f' · {escape(cat.df.genre[depart])}</span></div>')
         else:
             liste_membres = membres.liste_pour_selection()

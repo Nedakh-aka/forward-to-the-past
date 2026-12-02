@@ -19,7 +19,6 @@ from interface.cartes import grille
 from interface.mise_en_page import banniere, colonnes, section, selon_ecran
 from medias import avatars
 from moteur.recommandation import pour_toi, similaires
-from outils.texte import annee_entre_parentheses
 
 
 def _melanger():
@@ -82,7 +81,7 @@ def _parce_que_tu_as_aime(ctx, connus, n_ligne):
     if pr.aimes:
         dernier = pr.aimes[-1]
         sim = similaires(cat, dernier, p, ctx.comm, exclure=list(connus - {dernier}), n=n_ligne)
-        section(f"💿 Parce que tu as aimé {cat.df.titre[dernier]}{annee_entre_parentheses(cat.annee[dernier])}", "film → films proches")
+        section(f"💿 Parce que tu as aimé {cat.df.titre[dernier]} ({cat.annee[dernier]})", "film → films proches")
         grille(cat, sim.indices, "parceque", "reco_accueil", inter=ctx.inter, res=sim)
 
 

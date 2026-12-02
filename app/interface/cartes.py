@@ -18,14 +18,14 @@ from etat.navigation import ouvrir_fiche
 from interface.textes import balise_affiche, etoiles, meta_film, note_txt, resume_court
 from medias.affiches import url_affiche
 from moteur.explications import pourquoi
-from outils.texte import annee_txt, date_fr, format_entrees
+from outils.texte import date_fr, format_entrees
 
 
 def reactions(f: dict, inter: dict, cle_conteneur: str, prefixe: str, suffixe: str, source: str) -> None:
     """Ligne « année · genre » + boutons ❤️ ➕ 🤮 (clé des boutons : <prefixe>_<type>_<suffixe>). Carte et fiche film."""
     t = f["tconst"]
     with st.container(key=cle_conteneur, horizontal=True):
-        annee = annee_txt(f["annee"])
+        annee = str(f["annee"])
         st.html(f'<div class="fc-meta"><span class="fc-annee">{annee}</span><span class="fc-genre">· {escape(f["genre"])}</span></div>')
         for type_, emoji, aide in REACTIONS:
             actif = t in inter.get(type_, {})

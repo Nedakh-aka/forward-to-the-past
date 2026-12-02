@@ -9,7 +9,6 @@ from html import escape
 
 from interface.textes import balise_affiche
 from medias.affiches import url_affiche
-from outils.texte import annee_txt
 
 
 def jaquettes(cat, indices, marques: dict | None = None, classes: dict | None = None, col: int | None = None) -> str:
@@ -25,7 +24,7 @@ def jaquettes(cat, indices, marques: dict | None = None, classes: dict | None = 
         if j in marques:
             txt, cls = marques[j] if isinstance(marques[j], tuple) else (marques[j], "")
             badge = f'<span class="fj-badge {cls}">{txt}</span>'
-        annee = annee_txt(f["annee"])
+        annee = str(f["annee"])
         items.append(f'<div class="fj-item {classes.get(j, "")}" title="{escape(f["titre"], quote=True)}"><div class="fj-img">{img}{badge}</div>'
                      f'<div class="fj-titre">{titre}</div><div class="fj-sous">{annee} · {escape(f["genre"])}</div></div>')
     style = f' style="--fj-col:{col}"' if col else ""

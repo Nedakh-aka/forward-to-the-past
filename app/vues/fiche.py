@@ -19,7 +19,7 @@ from interface.mise_en_page import colonnes, section
 from interface.textes import balise_affiche, etoiles, note_txt, origine_txt
 from medias.affiches import url_affiche
 from moteur.recommandation import pour_toi, similaires
-from outils.texte import annee_ou_vide, date_fr, nombre_fr
+from outils.texte import date_fr, nombre_fr
 
 # Mention sous le synopsis selon sa source (colonne source_fr du catalogue) ; à défaut : version originale
 SOURCES_SYNOPSIS = {"TMDB": "Synopsis en français (TMDB)", "TRADUCTION": "Synopsis traduit du résumé TMDB"}
@@ -81,7 +81,7 @@ def _infos(f, tconst):
             f'<p class="ft-petit" style="margin-top:-.4rem">{source}</p>')
     with st.container(horizontal=True):
         st.link_button("Bande-annonce", icon=":material/play_circle:", url="https://www.youtube.com/results?search_query="
-                       + quote_plus(" ".join(x for x in (f["titre"], annee_ou_vide(f["annee"]), "bande annonce") if x)))
+                       + quote_plus(" ".join(x for x in (f["titre"], str(f["annee"]), "bande annonce") if x)))
         st.link_button("IMDb", f"https://www.imdb.com/title/{tconst}/", icon=":material/open_in_new:")
         if f.get("tmdb_id"):
             st.link_button("TMDB", f"https://www.themoviedb.org/movie/{int(f['tmdb_id'])}", icon=":material/open_in_new:")
