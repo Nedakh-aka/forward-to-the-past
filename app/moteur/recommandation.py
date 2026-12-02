@@ -122,7 +122,7 @@ def _critere_genre(cat: Catalogue, pr: Profil, p: dict, ctx: dict) -> tuple:
     repartition = distribution_gouts_genres(cat, pr, p)
     g_aff = repartition / repartition.max() if repartition.max() > 0 else repartition
     comp_genre = np.where(cat.genre_code >= 0, g_aff[np.maximum(cat.genre_code, 0)], 0)
-    cible = {k: float(v) for k, v in enumerate(repartition) if v >= 0.06}
+    cible = {k: float(v) for k, v in enumerate(repartition) if round(v, 9) >= 0.06}
     tot_c = sum(cible.values())
     cible = {k: v / tot_c for k, v in cible.items()} if tot_c else {}
     ctx["gouts"] = sorted(((cat.genres[k], v) for k, v in cible.items()), key=lambda x: -x[1])

@@ -151,7 +151,7 @@ def _adn_html(ctx, ss) -> str:
     duree = puces([LIBELLES_FORMAT.get(ss.pf_format or "indifferent", "")], "rose")
     ligne = puces([LIBELLES_ORIGINE.get(ss.pf_origine or "indifferent", ""), LIBELLES_STYLE_PROFIL.get(ss.pf_style or "indifferent", "")], "rose")
     repartition = distribution_gouts_genres(ctx.cat, ctx.profil, ctx.p)
-    parts = sorted(((ctx.cat.genres[k], float(v)) for k, v in enumerate(repartition) if v >= 0.04), key=lambda x: -x[1])
+    parts = sorted(((ctx.cat.genres[k], float(v)) for k, v in enumerate(repartition) if round(v, 9) >= 0.04), key=lambda x: -x[1])
     wd, wh = float(ctx.p["declare"]), float(ctx.p["historique"])
     dosage = f"{100 * wd / ((wd + wh) or 1):.0f} % tes choix · {100 * wh / ((wd + wh) or 1):.0f} % tes réactions ❤️ ➕ 🤮 🎟️"
     moteur_html = (f'<div class="fa-moteur"><div class="fa-lab">Ce que le moteur utilise en ce moment <span>{dosage}</span></div>'
