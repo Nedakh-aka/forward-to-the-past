@@ -1,19 +1,12 @@
-"""Petits calculs numériques réutilisés par le moteur et les données de démo.
-
-Utilise     : —
-Utilisé par : demo (generation), donnees (catalogue), moteur (recommandation)
-"""
-import math
+"""Fonctions de calcul numérique pour la proximité, la normalisation et les rangs percentiles."""
 
 import numpy as np
-import pandas as pd
+from scipy.stats import rankdata
 
 
-def proximite(valeurs, ref, ecart_max) -> np.ndarray:
-    """1 quand la valeur égale la référence, puis décroît jusqu'à 0 à « ecart_max » d'écart (NaN → 0)."""
-    if ref is None or (isinstance(ref, float) and math.isnan(ref)):
-        return np.zeros(len(valeurs))
-    return np.nan_to_num(np.maximum(0, 1 - np.abs(valeurs - ref) / max(ecart_max, 1e-9)), nan=0.0)
+def proximite(valeurs: np.ndarray, ref: float, ecart_max: float) -> np.ndarray:
+    """Calcule une proximité linéaire entre 0 et 1 pour un écart maximal strictement positif."""
+    return np.maximum(0, 1 - np.abs(valeurs - ref) / ecart_max)
 
 
 def normaliser_par_maximum(x: np.ndarray, exclure: int | np.ndarray | None = None) -> np.ndarray:
@@ -26,5 +19,5 @@ def normaliser_par_maximum(x: np.ndarray, exclure: int | np.ndarray | None = Non
 
 
 def rang_percentile(x: np.ndarray) -> np.ndarray:
-    """Rang de chaque valeur entre 0 et 1 (1 = la plus grande), ex-aequo au rang moyen."""
-    return pd.Series(x).rank(pct=True, method="average").fillna(0).to_numpy()
+    """Calcule les rangs percentiles, avec attribution du rang moyen aux ex æquo."""
+    return rankdata(x, method="average") / len(x)
