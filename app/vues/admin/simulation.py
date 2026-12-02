@@ -57,7 +57,7 @@ def _simuler(ctx, uid: int, scenario: str, genre: str, genres: list) -> dict:
     part = lambda idx, g: sum(cat.df.genre[j] == g for j in idx) / max(len(idx), 1)  # noqa: E731
     jumeaux_touches, nb_jumeaux = 0, 0
     if comm2 is not ctx.comm:
-        _, voisins = ctx.comm.membre(pr0.aimes, exclure_uid=uid, k=10)
+        _, voisins = ctx.comm.similarites_membres(pr0.aimes, exclure_uid=uid, nombre_voisins=10)
         for v, _s in voisins:
             prv = profil_membre(cat, membres.preferences(v), interactions.interactions(v), v)
             a = pour_toi(cat, prv, p, ctx.comm, n=10).indices

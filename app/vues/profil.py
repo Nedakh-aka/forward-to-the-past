@@ -94,7 +94,7 @@ def _rewind(ctx, aimes):
 def _jumeaux(ctx, aimes):
     """👯 Les 4 membres aux goûts les plus proches, avec le nombre de films aimés en commun."""
     cat, pr = ctx.cat, ctx.profil
-    _, voisins = ctx.comm.membre(pr.aimes, exclure_uid=ctx.uid, k=4)
+    _, voisins = ctx.comm.similarites_membres(pr.aimes, exclure_uid=ctx.uid, nombre_voisins=4)
     if voisins:
         section("👯 Tes jumeaux ciné", "les membres dont les goûts ressemblent le plus aux tiens")
         mes = {cat.df.tconst[j] for j in aimes}

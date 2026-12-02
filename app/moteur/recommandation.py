@@ -68,7 +68,7 @@ def similaires(cat: Catalogue, i: int, p: dict, comm: Communaute | None = None, 
         "histoire": normaliser_par_maximum(cat.sim_resume(i), exclure=i),
         "casting": normaliser_par_maximum(credit_commun(cat.acteurs[i], cat.index_acteurs, cat.tailles_acteurs, cat.poids_acteur), exclure=i),
         "realisation": normaliser_par_maximum(credit_commun(cat.real[i], cat.index_real, cat.tailles_real), exclure=i),
-        "communaute": normaliser_par_maximum(comm.item(i), exclure=i) if comm else np.zeros(cat.n),
+        "communaute": normaliser_par_maximum(comm.similarites_films(i), exclure=i) if comm else np.zeros(cat.n),
         "qualite": cat.qualite,
         "popularite": (cat.pop - 0.5) * 2,
         "francais": cat.fr.astype(float),
@@ -195,7 +195,7 @@ def _criteres_casting_realisation(cat: Catalogue, sig, w, ctx: dict) -> tuple:
 def _critere_communaute(cat: Catalogue, pr: Profil, comm: Communaute | None, aimes, w, ctx: dict):
     """Communauté : membres aux goûts proches (les j'aime récents comptent plus)."""
     if comm is not None and len(aimes):
-        brut, voisins = comm.membre(aimes, exclure_uid=pr.uid, poids=w[:len(aimes)])
+        brut, voisins = comm.similarites_membres(aimes, exclure_uid=pr.uid, poids=w[:len(aimes)])
         comp_comm = normaliser_par_maximum(brut, exclure=aimes)
         ctx["voisins"] = voisins
     else:

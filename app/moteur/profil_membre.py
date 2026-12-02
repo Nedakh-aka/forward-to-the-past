@@ -16,6 +16,9 @@ from config.reglages_moteur import (
     FORCE_NOTE_4,
     FORCE_NOTE_5,
     FORCE_REJET,
+    SEUIL_NOTE_POSITIVE,
+    SEUIL_NOTE_EXCELLENTE,
+    SEUIL_NOTE_NEGATIVE,
 )
 from donnees.catalogue import Catalogue
 from outils.calcul import normaliser_par_somme
@@ -110,9 +113,9 @@ def _force_des_films_aimes(
         if note is None:
             continue
 
-        if note >= 5:
+        if note >= SEUIL_NOTE_EXCELLENTE:
             forces[tconst] = FORCE_NOTE_5
-        elif note >= 4:
+        elif note >= SEUIL_NOTE_POSITIVE:
             forces[tconst] = FORCE_NOTE_4
 
     return forces
@@ -137,7 +140,7 @@ def _films_detestes(
 
     mauvaises_notes = [
         tconst for tconst, note in notes.items()
-        if note is not None and note != 0 and note <= 2
+        if note is not None and note != 0 and note <= SEUIL_NOTE_NEGATIVE
     ]
 
     detestes = list(dict.fromkeys(rejets + mauvaises_notes))

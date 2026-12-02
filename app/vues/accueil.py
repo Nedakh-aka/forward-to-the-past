@@ -100,7 +100,7 @@ def _tendances(ctx, connus, n_ligne):
 def _jumeau(ctx, connus, n_ligne):
     """Coups de cœur du membre aux goûts les plus proches (« jumeau ciné »)."""
     cat, pr = ctx.cat, ctx.profil
-    _, voisins = ctx.comm.membre(pr.aimes, exclure_uid=ctx.uid, k=3)
+    _, voisins = ctx.comm.similarites_membres(pr.aimes, exclure_uid=ctx.uid, nombre_voisins=3)
     if voisins:
         jumeau = membres.membre(voisins[0][0])
         if jumeau:

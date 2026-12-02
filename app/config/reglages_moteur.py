@@ -61,6 +61,11 @@ FORCE_LISTE = 0.35
 
 BASE_DEMI_VIE_RECENCE = 40.0
 
+# Seuils de notation
+SEUIL_NOTE_POSITIVE = 4
+SEUIL_NOTE_EXCELLENTE = 5
+SEUIL_NOTE_NEGATIVE = 2
+
 # Mode « Pour toi » : durées visées par format, décennies proposées
 FORMATS_DUREE = {"court": (90, 25), "standard": (110, 25), "long": (145, 40)}
 DECENNIES = list(range(1960, 2020, 10))
