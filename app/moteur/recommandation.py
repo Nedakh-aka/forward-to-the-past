@@ -181,9 +181,9 @@ def similaires(
         catalogue,
         score,
         parametres,
-        exclure=films_exclus,
-        source=position,
-        n=nombre_recommandations,
+        films_exclus=films_exclus,
+        position_source=position,
+        nombre_recommandations=nombre_recommandations,
     )
 
     return Resultat(films_selectionnes, score, composantes, poids, "film", source=position)
@@ -307,10 +307,10 @@ def pour_toi(
         catalogue,
         score,
         parametres,
-        exclure=list(films_exclus),
-        n=nombre_recommandations,
+        films_exclus=list(films_exclus),
+        nombre_recommandations=nombre_recommandations,
         filtre=filtre,
-        cible=repartition_cible,
+        repartition_cible=repartition_cible,
     )
 
     return Resultat(
