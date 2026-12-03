@@ -47,8 +47,23 @@ def afficher(ctx):
             with st.spinner("Évaluation en cours… le convecteur temporel chauffe 🔁"):
                 lignes = interactions.toutes_interactions()
                 prefs = {r["utilisateur_id"]: membres.preferences(r["utilisateur_id"]) for r in base.requete("SELECT utilisateur_id FROM preferences")}
-                a, exemples = evaluer(cat, lignes, prefs, parametres(), k=k, nb_max=nb, details=True)
-                b = evaluer(cat, lignes, prefs, dict(PARAMS_DEFAUT, **lire_brouillon()), k=k, nb_max=nb)
+                a, exemples = evaluer(
+                    cat,
+                    lignes,
+                    prefs,
+                    parametres(),
+                    nombre_recommandations=k,
+                    nombre_max_membres=nb,
+                    details=True,
+                )
+                b = evaluer(
+                    cat,
+                    lignes,
+                    prefs,
+                    dict(PARAMS_DEFAUT, **lire_brouillon()),
+                    nombre_recommandations=k,
+                    nombre_max_membres=nb,
+                )
                 a.loc[a.Méthode.str.startswith("Moteur"), "Méthode"] = "Moteur · réglages enregistrés"
                 b = b[b.Méthode.str.startswith("Moteur")].assign(Méthode="Moteur · brouillon")
                 ss.q_res = pd.concat([a.iloc[:1], b, a.iloc[1:]], ignore_index=True)
