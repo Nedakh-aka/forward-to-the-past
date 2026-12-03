@@ -135,7 +135,7 @@ def _scores_admissibles(
     """Retourne une copie des scores avec les films non admissibles
     marqués par un score de −∞.
     """
-    
+
     scores_admissibles = scores.astype(float)
 
     if position_source is not None:
@@ -146,7 +146,7 @@ def _scores_admissibles(
     if note_minimale > 0:
         notes_insuffisantes = (catalogue.note < note_minimale) | np.isnan(catalogue.note)
         scores_admissibles[notes_insuffisantes] = -np.inf
-    
+
     if filtre is not None:
         scores_admissibles[~filtre] = -np.inf
 
@@ -163,12 +163,12 @@ def _preselectionner_candidats(
     """Présélectionne les films admissibles les mieux classés
     et complète la sélection par genre si le calibrage est actif.
     """
-    
+
     candidats = films_admissibles[: max(NOMBRE_MIN_CANDIDATS, nombre_recommandations * MULTIPLICATEUR_CANDIDATS)]
 
     if not calibrage_actif:
         return candidats
-    
+
     films_supplementaires = []
     genres_admissibles = catalogue.genre_code[films_admissibles]
     for code_genre in repartition_cible:
@@ -177,7 +177,7 @@ def _preselectionner_candidats(
 
     candidats = np.concatenate([candidats, *films_supplementaires])
     candidats = np.array(list(dict.fromkeys(candidats)), dtype=int)
-    
+
     return candidats
 
 
