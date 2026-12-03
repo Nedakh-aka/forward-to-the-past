@@ -93,6 +93,7 @@ POIDS_REDONDANCE_HISTOIRE = 1.5
 POIDS_REDONDANCE_SAGA = 0.5
 COEFFICIENT_DIVERSITE = 0.07
 COEFFICIENT_CALIBRAGE = 0.12
+SEUIL_CONTRIBUTION_EXPLICATION = 0.15
 
 # Mode « Pour toi » : durées visées par format, décennies proposées
 FORMATS_DUREE = {"court": (90, 25), "standard": (110, 25), "long": (145, 40)}

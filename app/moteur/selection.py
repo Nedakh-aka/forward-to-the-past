@@ -1,8 +1,8 @@
-"""Classement final d'une recommandation : pertinence, diversité (méthode MMR : pas 10 films quasi identiques),
-calibrage sur les proportions de goûts du membre, et règle « un autre volet de la saga ».
+"""Sélection et classement final des films recommandés.
 
-Utilise     : donnees (catalogue)
-Utilisé par : moteur (recommandation)
+Combine la pertinence et la diversité des recommandations
+à l'aide de la méthode MMR, respecte les proportions
+des préférences du membre et limite la répétition des sagas.
 """
 from __future__ import annotations
 

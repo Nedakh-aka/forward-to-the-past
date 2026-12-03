@@ -1,133 +1,257 @@
-"""Explications « Pourquoi ce film ? » : traduit les critères qui ont le plus pesé en phrases lisibles
-(« 🎭 Même genre : Comédie », « 🌟 Avec Jean Reno »…), de la plus forte à la plus faible contribution.
+"""Génération des explications des recommandations.
 
-Utilise     : donnees (catalogue), moteur (recommandation), outils (texte)
-Utilisé par : interface (cartes), vues (machine)
+Traduit les contributions des critères en messages lisibles
+et sélectionne les explications les plus pertinentes,
+en donnant la priorité à l'appartenance à une même saga.
 """
 from __future__ import annotations
+from typing import Literal
 
 import math
 
+from config.reglages_moteur import SEUIL_CONTRIBUTION_EXPLICATION
 from donnees.catalogue import Catalogue
 from moteur.recommandation import Resultat
-from outils.texte import format_entrees
+from outils.texte import format_entrees, formater_annees
 
 
-def _ans(n):
-    """« 1 an » ou « n ans »."""
-    return f"{n} an{'s' if n > 1 else ''}"
-
-
-def pourquoi(cat: Catalogue, res: Resultat, j: int, maxi: int = 3) -> list[str]:
-    """Raisons lisibles, de la plus forte à la plus faible contribution."""
-    f = cat.df.iloc[j]
+def pourquoi(
+    catalogue: Catalogue,
+    resultat: Resultat,
+    position: int,
+    nombre_max_raisons: int,
+) -> list[str]:
+    """Génère les explications d'une recommandation par contribution décroissante,
+    en donnant la priorité à l'appartenance à une même saga.
+    """
     raisons = []
-    if res.mode == "film" and res.source is not None and cat.saga[res.source] and cat.saga[j] == cat.saga[res.source]:
-        raisons.append(f"🔗 Autre volet de la saga {f['saga']}")
-    contrib = sorted(((v, k) for k, v in res.contributions(j).items() if v > 0.15), reverse=True)
-    for _, k in contrib:
-        r = _raison(cat, res, j, k, f)
-        if r and r not in raisons:
-            raisons.append(r)
-        if len(raisons) >= maxi:
+
+    if resultat.mode == "film":
+        saga_source = catalogue.saga[resultat.source]
+
+        if saga_source and catalogue.saga[position] == saga_source:
+            raisons.append(f"🔗 Autre volet de la saga {catalogue.df["saga"].iloc[position]}")
+
+    contributions = resultat.contributions(position)
+
+    criteres_retenus = (
+        critere
+        for critere, contribution in contributions.items()
+        if contribution > SEUIL_CONTRIBUTION_EXPLICATION
+    )
+
+    criteres_tries = sorted(
+        criteres_retenus,
+        key=lambda critere: (contributions[critere], critere),
+        reverse=True,
+    )
+
+    for critere in criteres_tries:
+        raison = _raison(catalogue, resultat, position, critere)
+        if raison and raison not in raisons:
+            raisons.append(raison)
+
+        if len(raisons) >= nombre_max_raisons:
             break
+
     return raisons or ["🎞️ Une proposition pour élargir tes horizons"]
 
 
-def _raison(cat, res, j, k, f):
-    """Phrase pour le critère k (« genre », « casting »…), ou None s'il n'y a rien de parlant à dire."""
-    phrase = _PHRASES.get(k)
-    return phrase(cat, res, j, f) if phrase else None
+def _raison(
+    catalogue: Catalogue,
+    resultat: Resultat,
+    position: int,
+    critere: str,
+) -> str | None:
+    """Génère une explication pour le critère indiqué."""
+    match critere:
+        case "genre":
+            return _phrase_genre(
+                genre=catalogue.df["genre"].iloc[position],
+                mode=resultat.mode,
+            )
+        case "epoque":
+            annee_source = (
+                catalogue.annee[resultat.source]
+                if resultat.source is not None
+                else None
+            )
+
+            return _phrase_epoque(
+                annee=catalogue.annee[position],
+                annee_source=annee_source,
+            )
+        case "duree":
+            return _phrase_duree(
+                duree=catalogue.duree[position],
+                mode=resultat.mode,
+            )
+        case "histoire":
+            return _phrase_histoire(catalogue, resultat, position)
+        case "casting":
+            return _phrase_casting(catalogue, resultat, position)
+        case "realisation":
+            return _phrase_realisation(catalogue, resultat, position)
+        case "communaute":
+            return _phrase_communaute(resultat.mode)
+        case "qualite":
+            return _phrase_qualite(catalogue.note[position])
+        case "popularite":
+            return _phrase_popularite(catalogue.entrees[position])
+        case "francais":
+            return _phrase_francais()
+        case _:
+            return None
 
 
-def _phrase_genre(cat, res, j, f):
-    """🎭 Même genre (film → films) ou genre aimé (Pour toi)."""
-    return f"🎭 Même genre : {f['genre']}" if res.mode == "film" else f"🎭 Tu aimes : {f['genre']}"
+def _phrase_genre(genre: str, mode: Literal["film", "membre"]) -> str:
+    """Formate une explication liée au genre selon le mode de recommandation."""
+    if mode == "film":
+        return f"🎭 Même genre : {genre}"
+
+    return f"🎭 Tu aimes : {genre}"
 
 
-def _phrase_epoque(cat, res, j, f):
-    """📅 Écart d'années avec le film de départ, ou décennie préférée du membre."""
-    if math.isnan(f["annee"]):  # film sans année : rien à dire sur l'époque
+def _phrase_epoque(annee: int, annee_source: int | None) -> str:
+    """Formate une explication liée à l'époque du film."""
+    if annee_source is None:
+        decennie = annee // 10 * 10
+        return f"📅 Tes années {str(decennie)[2:]}"
+
+    ecart = abs(annee - annee_source)
+    if ecart == 0:
+        return "📅 Sorti la même année"
+
+    return f"📅 {formater_annees(ecart)} d'écart ({annee})"
+
+
+def _phrase_duree(duree: int, mode: Literal["film", "membre"]) -> str:
+    """Formate une explication liée à la durée selon le mode de recommandation."""
+    if mode == "film":
+        return f"⏳ Durée proche ({duree} min)"
+
+    return f"⏳ Format qui te va ({duree} min)"
+
+
+def _phrase_histoire(
+    catalogue: Catalogue,
+    resultat: Resultat,
+    position: int,
+) -> str | None:
+    """Formate une explication liée à la similarité des synopsis."""
+    if resultat.mode == "film":
+        mots_communs = catalogue.termes_communs(resultat.source, position)
+
+        if mots_communs:
+            return f"📖 Histoire proche ({', '.join(mots_communs)})"
+
+        return "📖 Histoire proche"
+
+    graine_histoire = resultat.contexte.get("graine_histoire")
+
+    if graine_histoire is None:
         return None
-    src = cat.df.iloc[res.source] if res.source is not None else None
-    if res.mode == "film" and src is not None and not math.isnan(src["annee"]):
-        n = int(abs(f["annee"] - src["annee"]))
-        return "📅 Sorti la même année" if n == 0 else f"📅 {_ans(n)} d'écart ({int(f['annee'])})"
-    return f"📅 Tes années {str(int(cat.decennie[j]))[2:]}"
+
+    position_reference = graine_histoire[position]
+    titre_reference = catalogue.df["titre"].iloc[position_reference]
+
+    return f"📖 Proche de « {titre_reference} »"
 
 
-def _phrase_duree(cat, res, j, f):
-    """⏳ Durée proche ou format qui convient (rien si la durée est inconnue)."""
-    if math.isnan(f["duree"]):
+def _phrase_casting(
+    catalogue: Catalogue,
+    resultat: Resultat,
+    position: int,
+) -> str | None:
+    """Formate une explication liée aux acteurs communs
+    ou appréciés par le membre.
+    """
+    if resultat.mode == "film":
+        acteurs_source = set(catalogue.acteurs[resultat.source])
+        acteurs_communs = (
+            acteur
+            for acteur in dict.fromkeys(catalogue.acteurs[position])
+            if acteur in acteurs_source
+        )
+        acteurs_tries = sorted(
+            acteurs_communs,
+            reverse=True,
+            key=lambda acteur: catalogue.poids_acteur[acteur],
+        )
+
+        noms = [catalogue.noms[acteur] for acteur in acteurs_tries[:2]]
+
+        if not noms:
+            return None
+
+        return f"🌟 Avec {' et '.join(noms)}"
+
+    poids_acteurs_membre = resultat.contexte["poids_act"]
+    acteurs_apprecies = (
+        acteur
+        for acteur in catalogue.acteurs[position]
+        if acteur in poids_acteurs_membre
+    )
+
+    meilleur_acteur = max(
+        acteurs_apprecies,
+        key=lambda acteur: poids_acteurs_membre[acteur],
+        default=None,
+    )
+
+    if meilleur_acteur is None:
         return None
-    return f"⏳ Durée proche ({int(f['duree'])} min)" if res.mode == "film" else f"⏳ Format qui te va ({int(f['duree'])} min)"
+
+    nom_acteur = catalogue.noms[meilleur_acteur]
+
+    return f"🌟 Avec {nom_acteur}, que tu apprécies"
 
 
-def _phrase_histoire(cat, res, j, f):
-    """📖 Mots communs des résumés, ou film aimé dont l'histoire est la plus proche."""
-    if res.mode == "film":
-        mots = cat.termes_communs(res.source, j)
-        return "📖 Histoire proche" + (f" ({', '.join(mots)})" if mots else "")
-    g = res.contexte.get("graine_histoire")
-    if g is not None:
-        return f"📖 Proche de « {cat.df.iloc[int(g[j])]['titre']} »"
+def _phrase_realisation(
+    catalogue: Catalogue,
+    resultat: Resultat,
+    position: int,
+) -> str | None:
+    """Formate une explication liée au réalisateur commun ou apprécié par le membre."""
+    if resultat.mode == "film":
+        realisateurs_reference = set(catalogue.real[resultat.source])
+    else:
+        realisateurs_reference = resultat.contexte["poids_real"]
+
+    for realisateur in catalogue.real[position]:
+        if realisateur not in realisateurs_reference:
+            continue
+
+        nom = catalogue.noms[realisateur]
+        if resultat.mode == "film":
+            return f"🎬 Réalisé par {nom}"
+        else:
+            return f"🎬 Réalisé par {nom}, que tu aimes"
+
     return None
 
 
-def _phrase_casting(cat, res, j, f):
-    """🌟 Acteurs en commun (au plus 2), ou acteur que le membre apprécie."""
-    if res.mode == "film":
-        source = set(cat.acteurs[res.source])
-        communs = sorted((p for p in dict.fromkeys(cat.acteurs[j]) if p in source),  # ordre du générique, puis poids : toujours le même
-                         key=lambda p: -cat.poids_acteur.get(p, 0))
-        noms = [cat.noms[p] for p in communs if p in cat.noms][:2]
-        return "🌟 Avec " + " et ".join(noms) if noms else None
-    pa = res.contexte.get("poids_act", {})
-    meilleurs = sorted((p for p in cat.acteurs[j] if p in pa), key=lambda p: -pa[p])
-    if meilleurs and meilleurs[0] in cat.noms:
-        return f"🌟 Avec {cat.noms[meilleurs[0]]}, que tu apprécies"
-    return None
+def _phrase_communaute(mode: Literal["film", "membre"]) -> str:
+    """Formate une explication liée aux préférences des membres aux goûts similaires."""
+    if mode == "film":
+        return "👥 Ceux qui ont aimé ce film l'adorent aussi"
+
+    return "👥 Adoré par des membres qui ont tes goûts"
 
 
-def _phrase_realisation(cat, res, j, f):
-    """🎬 Réalisateur en commun ou réalisateur que le membre aime."""
-    reference = set(cat.real[res.source]) if res.mode == "film" else set(res.contexte.get("poids_real", {}))
-    noms = [cat.noms[p] for p in dict.fromkeys(cat.real[j]) if p in reference and p in cat.noms]  # ordre du catalogue : toujours le même
-    if noms:
-        return f"🎬 Réalisé par {noms[0]}" + ("" if res.mode == "film" else ", que tu aimes")
-    return None
+def _phrase_qualite(note: float) -> str | None:
+    """Formate une explication liée à la note IMDb du film, si elle est connue."""
+    if math.isnan(note):
+        return None
+
+    return f"⭐ Très bien noté ({note:.1f}/10)".replace(".", ",")
 
 
-def _phrase_communaute(cat, res, j, f):
-    """👥 Signal des membres aux goûts proches."""
-    return "👥 Ceux qui ont aimé ce film l'adorent aussi" if res.mode == "film" else "👥 Adoré par des membres qui ont tes goûts"
+def _phrase_popularite(entrees: int) -> str:
+    """Formate une explication liée au nombre d'entrées en salles en France."""
+    return f"🎟️ Carton en salles ({format_entrees(entrees)} entrées)"
 
 
-def _phrase_qualite(cat, res, j, f):
-    """⭐ Note IMDb (rien si inconnue)."""
-    return f"⭐ Très bien noté ({f['note']:.1f}/10)".replace(".", ",") if not math.isnan(f["note"]) else None
-
-
-def _phrase_popularite(cat, res, j, f):
-    """🎟️ Entrées en salles en France."""
-    return f"🎟️ Carton en salles ({format_entrees(f['entrees'])} entrées)"
-
-
-def _phrase_francais(cat, res, j, f):
-    """🇫🇷 Film français."""
+def _phrase_francais() -> str:
+    """Formate une explication liée à l'origine française du film."""
     return "🇫🇷 Cinéma français"
-
-
-# Critère du moteur → fonction qui écrit sa phrase (paramètres : catalogue, résultat, film j, ligne du film).
-_PHRASES = {
-    "genre": _phrase_genre,
-    "epoque": _phrase_epoque,
-    "duree": _phrase_duree,
-    "histoire": _phrase_histoire,
-    "casting": _phrase_casting,
-    "realisation": _phrase_realisation,
-    "communaute": _phrase_communaute,
-    "qualite": _phrase_qualite,
-    "popularite": _phrase_popularite,
-    "francais": _phrase_francais,
-}

@@ -27,6 +27,11 @@ def format_entrees(n: int) -> str:
     return f"{valeur} {unite}"
 
 
+def formater_annees(nombre_annees: int) -> str:
+    """Formate un nombre strictement positif d'années."""
+    return f"{nombre_annees} an{'s' if nombre_annees > 1 else ''}"
+
+
 def date_fr(iso: str) -> str:
     """Formate une date ISO en JJ/MM/AAAA, sans composante horaire."""
     if not iso:
