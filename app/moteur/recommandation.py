@@ -68,7 +68,7 @@ class Resultat:
         score = round(100 * self.scores[position] / score_maximum_theorique)
 
         return min(max(score, 0), 99)
-    
+
 
     def contributions(self, position: int) -> dict[str, float]:
         """Calcule la contribution pondérée de chaque critère
@@ -338,7 +338,7 @@ def _combiner_affinites(
     """
     if not presence_signaux:
         return affinite_declaree
-    
+
     numerateur = poids_declare * affinite_declaree + poids_historique * affinite_historique
     denominateur = poids_declare + poids_historique
     if denominateur == 0:
@@ -388,7 +388,7 @@ def _critere_genre(
     )
 
     contexte["gouts"] = sorted(gouts_par_genre, reverse=True, key=lambda gout: gout[1])
-    
+
     return composante_genre, repartition_cible
 
 
@@ -407,7 +407,7 @@ def _critere_epoque(
     d'une affinité partielle.
     """
     presence_signaux = len(films_signaux) > 0
-    
+
     # Affinités déclarées
     affinites_declarees = {
         decennie: 0.0
@@ -420,10 +420,10 @@ def _critere_epoque(
             (decennie - 10, AFFINITE_DECENNIE_VOISINE),
             (decennie + 10, AFFINITE_DECENNIE_VOISINE),
         )
-        for decennie_associees, affinite in decennies_associees:
-            if decennie_associees in affinites_declarees:
-                affinites_declarees[decennie_associees] = max(
-                    affinites_declarees[decennie_associees],
+        for decennie_associee, affinite in decennies_associees:
+            if decennie_associee in affinites_declarees:
+                affinites_declarees[decennie_associee] = max(
+                    affinites_declarees[decennie_associee],
                     affinite,
                 )
 
@@ -627,8 +627,9 @@ def _poids_du_membre(
     profil: Profil,
     poids_declare: float,
 ) -> dict[str, float]:
-    """Ajuste les pondérations du moteur selon les préférences
-    de popularité et d'origine du membre.
+    """Ajuste les pondérations de popularité, de qualité et
+    d'origine des films selon les préférences déclarées
+    du membre et leur importance dans le moteur.
     """
     poids = {
         critere: float(parametres[critere])
