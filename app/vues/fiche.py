@@ -55,7 +55,7 @@ def afficher(ctx):
 
     st.divider()
     section(f"⚡ Films similaires à {f['titre']}", "selon le moteur de recommandation")
-    sim = similaires(cat, j, ctx.p, ctx.comm, n=4)
+    sim = similaires(cat, j, ctx.p, ctx.comm, nombre_recommandations=4)
     grille(cat, sim.indices, f"sim_{tconst}", "reco_fiche", inter=inter, res=sim, seances=ctx.seances)
 
 
@@ -89,7 +89,7 @@ def _infos(f, tconst):
 
 def _pourquoi(ctx, j):
     """Volet « Pourquoi ce film pour toi ? » : une jauge par critère qui a pesé (contribution > 0,05)."""
-    res = pour_toi(ctx.cat, ctx.profil, ctx.p, ctx.comm, n=1)
+    res = pour_toi(ctx.cat, ctx.profil, ctx.p, ctx.comm, nombre_recommandations=1)
     contrib = {k: v for k, v in res.contributions(j).items() if v > 0.05}
     with st.expander(f"Pourquoi ce film pour toi ? · score {res.score_100(j)}/100", icon=":material/psychology:"):
         if contrib:

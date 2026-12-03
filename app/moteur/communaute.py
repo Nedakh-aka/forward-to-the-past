@@ -39,7 +39,7 @@ class Communaute:
                 continue
 
             est_like = type_interaction == "like"
-            
+
             est_bonne_note = (
                 type_interaction == "note"
                 and valeur is not None
@@ -60,7 +60,7 @@ class Communaute:
         for uid in self.uids:
             position = self.position_membre[uid]
             films_aimes = films_aimes_par_membre[uid]
-            
+
             lignes.extend([position] * len(films_aimes))
             colonnes.extend(films_aimes)
 
@@ -105,7 +105,7 @@ class Communaute:
         denominateur = np.sqrt(np.maximum(produit_effectifs, 1))
 
         return nombre_membres_communs / denominateur
-    
+
 
     def similarites_membres(
         self,

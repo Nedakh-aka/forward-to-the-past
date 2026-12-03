@@ -30,7 +30,7 @@ def _simuler(ctx, uid: int, scenario: str, genre: str, genres: list) -> dict:
     cat, p = ctx.cat, ctx.p
     prefs, inter = membres.preferences(uid), interactions.interactions(uid)
     pr0 = profil_membre(cat, prefs, inter, uid)
-    r0 = pour_toi(cat, pr0, p, ctx.comm, n=8)
+    r0 = pour_toi(cat, pr0, p, ctx.comm, nombre_recommandations=8)
     inter2 = {k: dict(v) for k, v in inter.items()}
     inter2.setdefault("_dates", {})
     prefs2, comm2, films, vise = dict(prefs), ctx.comm, [], genre
@@ -44,7 +44,7 @@ def _simuler(ctx, uid: int, scenario: str, genre: str, genres: list) -> dict:
     elif scenario == SCENARIOS_SIMULATION[1]:
         gouts = r0.contexte.get("gouts") or [(cat.df.genre[r0.indices[0]], 1)]
         vise = gouts[0][0]
-        large = pour_toi(cat, pr0, p, ctx.comm, n=30).indices
+        large = pour_toi(cat, pr0, p, ctx.comm, nombre_recommandations=30).indices
         films = [j for j in large if cat.df.genre[j] == vise][:5]
         for j in films:
             inter2["dislike"][cat.df.tconst[j]] = None
@@ -53,15 +53,15 @@ def _simuler(ctx, uid: int, scenario: str, genre: str, genres: list) -> dict:
         prefs2["genres"] = list(genres)
         vise = genres[0] if genres else genre
     pr1 = profil_membre(cat, prefs2, inter2, uid)
-    r1 = pour_toi(cat, pr1, p, comm2, n=8)
+    r1 = pour_toi(cat, pr1, p, comm2, nombre_recommandations=8)
     part = lambda idx, g: sum(cat.df.genre[j] == g for j in idx) / max(len(idx), 1)  # noqa: E731
     jumeaux_touches, nb_jumeaux = 0, 0
     if comm2 is not ctx.comm:
         _, voisins = ctx.comm.similarites_membres(pr0.aimes, exclure_uid=uid, nombre_voisins=10)
         for v, _s in voisins:
             prv = profil_membre(cat, membres.preferences(v), interactions.interactions(v), v)
-            a = pour_toi(cat, prv, p, ctx.comm, n=10).indices
-            b = pour_toi(cat, prv, p, comm2, n=10).indices
+            a = pour_toi(cat, prv, p, ctx.comm, nombre_recommandations=10).indices
+            b = pour_toi(cat, prv, p, comm2, nombre_recommandations=10).indices
             nb_jumeaux += 1
             jumeaux_touches += int(set(a) != set(b))
     return {"avant": r0.indices, "apres": r1.indices, "films": films, "vise": vise,

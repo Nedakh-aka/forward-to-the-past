@@ -31,7 +31,7 @@ def afficher(ctx):
     ss, cat, pr, p = st.session_state, ctx.cat, ctx.profil, ctx.p
     genres = _bienvenue(ctx)
     n_ligne = selon_ecran(ctx.mobile, FILMS_PAR_RANGEE)
-    perso = pour_toi(cat, pr, p, ctx.comm, n=24)
+    perso = pour_toi(cat, pr, p, ctx.comm, nombre_recommandations=24)
     if not perso.indices:
         st.info("Ton profil est encore vide : ajoute quelques coups de cœur depuis Explorer !")
         return
@@ -80,7 +80,7 @@ def _parce_que_tu_as_aime(ctx, connus, n_ligne):
     cat, pr, p = ctx.cat, ctx.profil, ctx.p
     if pr.aimes:
         dernier = pr.aimes[-1]
-        sim = similaires(cat, dernier, p, ctx.comm, exclure=list(connus - {dernier}), n=n_ligne)
+        sim = similaires(cat, dernier, p, ctx.comm, films_exclus=list(connus - {dernier}), nombre_recommandations=n_ligne)
         section(f"💿 Parce que tu as aimé {cat.df.titre[dernier]} ({cat.annee[dernier]})", "film → films proches")
         grille(cat, sim.indices, "parceque", "reco_accueil", inter=ctx.inter, res=sim)
 
@@ -122,7 +122,7 @@ def _tes_annees(ctx, n_ligne):
         decs = [int(cat.decennie[pr.aimes[-1]])]
     if decs:
         d = decs[len(pr.aimes) % len(decs)]
-        res_d = pour_toi(cat, pr, p, ctx.comm, n=n_ligne, filtre=cat.decennie == d)
+        res_d = pour_toi(cat, pr, p, ctx.comm, nombre_recommandations=n_ligne, filtre=cat.decennie == d)
         section(f"📼 Tes années {DECENNIE_LIB.get(d, d)}", "le meilleur de ta décennie préférée")
         grille(cat, res_d.indices, f"dec{d}", "reco_accueil", inter=ctx.inter, res=res_d)
 
@@ -130,7 +130,7 @@ def _tes_annees(ctx, n_ligne):
 def _pepites(ctx, n_ligne):
     """💎 Films très bien notés mais peu vus en salles."""
     cat, pr, p = ctx.cat, ctx.profil, ctx.p
-    pep = pour_toi(cat, pr, dict(p, popularite=-5.0, qualite=max(p["qualite"], 4.0)), ctx.comm, n=n_ligne,
+    pep = pour_toi(cat, pr, dict(p, popularite=-5.0, qualite=max(p["qualite"], 4.0)), ctx.comm, nombre_recommandations=n_ligne,
                    filtre=(cat.qualite > 0.7) & (cat.pop < 0.45))
     section("💎 Pépites méconnues pour toi", "très bien notées, peu vues en salles")
     grille(cat, pep.indices, "pepites", "reco_accueil", inter=ctx.inter, res=pep)
@@ -140,7 +140,7 @@ def _cinema_francais(ctx, n_ligne):
     """🇫🇷 Rubrique française, sauf pour les membres qui ont choisi « international »."""
     cat, pr, p = ctx.cat, ctx.profil, ctx.p
     if ctx.prefs.get("origine") != "international":
-        fr = pour_toi(cat, pr, dict(p, francais=5.0), ctx.comm, n=n_ligne, filtre=cat.fr)
+        fr = pour_toi(cat, pr, dict(p, francais=5.0), ctx.comm, nombre_recommandations=n_ligne, filtre=cat.fr)
         section("🇫🇷 Le meilleur du cinéma français", "coup de projecteur CNC")
         grille(cat, fr.indices, "francais", "reco_accueil", inter=ctx.inter, res=fr)
 

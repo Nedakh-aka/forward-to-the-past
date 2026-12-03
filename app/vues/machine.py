@@ -74,7 +74,7 @@ def _tu_as_aime(ctx):
     i = cat.position[actuel]
     masquer = st.toggle("🙈 Masquer les films que j'ai déjà vus", value=True, key="mc_masquer")
     exclure = list(ctx.connus()) if masquer else []
-    res = similaires(cat, i, ctx.p, ctx.comm, exclure=[k for k in exclure if k != i])
+    res = similaires(cat, i, ctx.p, ctx.comm, films_exclus=[k for k in exclure if k != i])
     f = cat.film(i)
     st.caption(f"Tu as choisi **{f['titre']}** ({f['annee']}) — voici tes {len(res.indices)} films à découvrir :")
     grille(cat, res.indices, "machine", "reco_machine", res=res, inter=ctx.inter, raisons=True)
@@ -124,7 +124,7 @@ def _destination(ctx):
     y = ss.mc_annee
     filtre = cat.annee == y
     n = 4
-    res = pour_toi(cat, ctx.profil, dict(ctx.p, masquer_vus=False), ctx.comm, n=2 * n, filtre=filtre)
+    res = pour_toi(cat, ctx.profil, dict(ctx.p, masquer_vus=False), ctx.comm, nombre_recommandations=2 * n, filtre=filtre)
     section(f"🎯 Tes films de {y}", "choisis selon ton profil")
     grille(cat, res.indices, f"annee{y}", "reco_machine", inter=ctx.inter, res=res)
     top = np.where(filtre)[0]
@@ -142,7 +142,7 @@ def _moment_film(annee: int, maintenant: datetime) -> dict:
 def _lancer(ctx, genres):
     """Tire un film parmi les meilleures recommandations (filtrées par l'humeur) et prépare l'animation."""
     ss, cat = st.session_state, ctx.cat
-    res = pour_toi(cat, ctx.profil, ctx.p, ctx.comm, n=TIRAGE_CONVECTEUR,
+    res = pour_toi(cat, ctx.profil, ctx.p, ctx.comm, nombre_recommandations=TIRAGE_CONVECTEUR,
                           filtre=np.isin(cat.df["genre"].to_numpy(), genres) if genres else None)
     if not res.indices:
         return
@@ -217,8 +217,8 @@ def _convecteur(ctx):
                  f".st-key-cv_resultat{{animation:cv-res-{n} .7s ease 3.3s both}}"
                  f"@media (prefers-reduced-motion:reduce){{.st-key-cv_resultat{{animation:none}}}}")
     with st.container(key="cv_resultat"):
-        res = pour_toi(cat, ctx.profil, ctx.p, ctx.comm, n=1)
+        res = pour_toi(cat, ctx.profil, ctx.p, ctx.comm, nombre_recommandations=1)
         section(f"⚡ Destination {annee} : {cat.df.titre[j]}", " · ".join(pourquoi(cat, res, j, 3)))
-        suite = similaires(cat, j, ctx.p, ctx.comm, exclure=list(ctx.connus()), n=3)
+        suite = similaires(cat, j, ctx.p, ctx.comm, films_exclus=list(ctx.connus()), nombre_recommandations=3)
         grille(cat, [j] + suite.indices, "roue", "reco_machine", inter=ctx.inter, res=res)
         st.caption("Le premier film est ta destination ; les trois suivants prolongent la soirée.")

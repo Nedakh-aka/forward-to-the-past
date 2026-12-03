@@ -139,8 +139,8 @@ def _apercu(ctx, avant: dict, apres: dict):
             if ev and ev["type"] == "film":
                 ss.ap_film_t = ev["tconst"]
             depart = cat.position[ss.ap_film_t]
-            r_av = similaires(cat, depart, avant, ctx.comm, n=n_aff)
-            r_ap = similaires(cat, depart, apres, ctx.comm, n=n_aff)
+            r_av = similaires(cat, depart, avant, ctx.comm, nombre_recommandations=n_aff)
+            r_ap = similaires(cat, depart, apres, ctx.comm, nombre_recommandations=n_aff)
             st.html(f'<div class="fj-label">Film de départ <span>{escape(cat.df.titre[depart])} ({cat.annee[depart]})'
                     f' · {escape(cat.df.genre[depart])}</span></div>')
         else:
@@ -148,8 +148,8 @@ def _apercu(ctx, avant: dict, apres: dict):
             noms = {r["id"]: f"{r['pseudo']} ({r['prenom']})" for r in liste_membres}
             uid = c2.selectbox("Membre", list(noms), key="ap_uid", format_func=lambda u: noms.get(u, str(u)))
             pr = profil_membre(cat, membres.preferences(uid), interactions.interactions(uid), uid)
-            r_av = pour_toi(cat, pr, avant, ctx.comm, n=n_aff)
-            r_ap = pour_toi(cat, pr, apres, ctx.comm, n=n_aff)
+            r_av = pour_toi(cat, pr, avant, ctx.comm, nombre_recommandations=n_aff)
+            r_ap = pour_toi(cat, pr, apres, ctx.comm, nombre_recommandations=n_aff)
         marques, classes, bilan = comparer_classements(r_av.indices, r_ap.indices)
         st.html('<div class="fj-label">Avec les réglages enregistrés</div>'
                 + gouts_html(r_av.contexte.get("gouts", []), "Goûts pris en compte :")

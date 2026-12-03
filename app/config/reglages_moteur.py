@@ -66,6 +66,25 @@ SEUIL_NOTE_POSITIVE = 4
 SEUIL_NOTE_EXCELLENTE = 5
 SEUIL_NOTE_NEGATIVE = 2
 
+BONUS_POPULARITE = {
+    "cultes": 3.0,
+    "pepites": -3.0,
+}
+
+BONUS_ORIGINE = {
+    "francais": 4.0,
+    "international": -2.0,
+}
+
+BONUS_QUALITE_PEPITES = 2.0
+BASE_AJUSTEMENT_PREFERENCES = 5.0
+
+TOLERANCE_DUREE_SIMILAIRE = 60
+TOLERANCE_DUREE_HISTORIQUE = 40
+COEFFICIENT_PENALITE_HISTOIRE = 0.6
+SEUIL_REPARTITION_GENRES = 0.06
+AFFINITE_DECENNIE_VOISINE = 0.4
+
 # Mode « Pour toi » : durées visées par format, décennies proposées
 FORMATS_DUREE = {"court": (90, 25), "standard": (110, 25), "long": (145, 40)}
 DECENNIES = list(range(1960, 2020, 10))

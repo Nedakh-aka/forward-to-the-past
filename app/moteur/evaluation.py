@@ -38,7 +38,7 @@ def evaluer(cat: Catalogue, lignes, prefs_par_membre: dict, p: dict, k: int = 10
         if not caches:  # aucun film caché n'est encore dans le catalogue : membre ignoré (évite une division par zéro)
             continue
         connus = set(pr.aimes) | set(pr.detestes) | pr.vus | pr.liste
-        reco = pour_toi(cat, pr, q, comm, n=k).indices
+        reco = pour_toi(cat, pr, q, comm, nombre_recommandations=k).indices
         if details:
             exemples.append({"uid": uid, "caches": sorted(caches), "reco": reco, "aimes": pr.aimes[-8:]})
         populaires = [int(j) for j in ordre_pop if j not in connus][:k]

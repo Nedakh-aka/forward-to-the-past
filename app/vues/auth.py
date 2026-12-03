@@ -263,7 +263,7 @@ def _candidats(cat, ins) -> list[int]:
     """72 films à proposer, calculés à partir des choix des étapes 3 et 4."""
     pr = Profil(ins["genres"], ins["decennies"], ins["format_duree"], ins["origine"], ins["style"])
     p = dict(PARAMS_DEFAUT, popularite=5.0, qualite=1.0, diversite=6.0, masquer_vus=False)
-    return pour_toi(cat, pr, p, None, n=72).indices
+    return pour_toi(cat, pr, p, None, nombre_recommandations=72).indices
 
 
 def _etape_coeurs(ctx, ins):

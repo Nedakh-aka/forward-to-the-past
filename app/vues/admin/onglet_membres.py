@@ -105,7 +105,7 @@ def _detail_membre(ctx, r):
             + f'<span class="ft-chip rose">{prefs["style"]} · {prefs["origine"]} · {prefs["format_duree"]}</span></div>')
         inter = interactions.interactions(uid)
         pr = profil_membre(ctx.cat, prefs, inter, uid)
-        res = pour_toi(ctx.cat, pr, ctx.p, ctx.comm, n=4)
+        res = pour_toi(ctx.cat, pr, ctx.p, ctx.comm, nombre_recommandations=4)
         st.markdown("**Ce que le moteur lui recommande actuellement :**")
         grille(ctx.cat, res.indices, f"adm_{uid}", "admin", inter=inter, res=res)
         c1, c2 = st.columns(2)

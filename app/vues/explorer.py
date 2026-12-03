@@ -105,7 +105,7 @@ def _trier(ctx, idx, tri, q) -> tuple:
     cat = ctx.cat
     res = None
     if tri == TRIS_EXPLORER[0]:
-        res = pour_toi(cat, ctx.profil, ctx.p, ctx.comm, n=1)
+        res = pour_toi(cat, ctx.profil, ctx.p, ctx.comm, nombre_recommandations=1)
         if not q.strip():
             idx = idx[np.argsort(-res.scores[idx], kind="stable")]
     elif tri == TRIS_EXPLORER[1]:
