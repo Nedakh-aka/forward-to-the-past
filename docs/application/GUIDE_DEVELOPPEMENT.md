@@ -56,7 +56,9 @@ Trois objets jouent un rôle central :
 
 Le catalogue et la communauté sont mis en cache dans `etat/cache.py`. Le contexte est reconstruit lors d'une nouvelle exécution complète de `app.py` afin de prendre en compte les informations du membre et les réglages du moteur.
 
-L'identifiant `tconst` est la clé utilisée pour relier les films aux interactions SQLite. Dans les calculs du moteur, `Catalogue.position` associe cet identifiant à la position du film dans les tableaux et les matrices NumPy/SciPy. Ces positions dépendent du catalogue chargé en mémoire.
+Le chargement du catalogue distingue la validation de la structure du CSV, la préparation des colonnes et la validation des données. La construction de l'objet `Catalogue` intervient après ces contrôles et prépare les caractéristiques, les scores, les vecteurs TF-IDF et les index nécessaires au moteur et à la recherche.
+
+L'identifiant `tconst` est la clé utilisée pour relier les films aux interactions SQLite. Dans les calculs du moteur, `Catalogue.position` associe cet identifiant à la position du film dans les tableaux et les matrices NumPy/SciPy. Ces positions dépendent du catalogue chargé en mémoire. Le catalogue est considéré comme immuable pendant l'exécution de l'application : sa modification ou sa reconstruction nécessite l'arrêt puis le redémarrage de l'application.
 
 ## ❤️ Exemple : ajouter un film aux favoris
 
@@ -84,18 +86,22 @@ Le message de confirmation est affiché par `afficher_toasts()` dans `app.py`, a
 | Modification | Module | Point d'entrée |
 |---|---|---|
 | Emplacement du catalogue ou de la base | `config/chemins.py` | `CHEMIN_CATALOGUE`, `BDD_PAR_DEFAUT` |
-| Colonnes attendues et préparation du catalogue | `config/catalogue.py`, `donnees/catalogue.py` | `COLONNES_REQUISES`, `lire_catalogue()` |
-| Vectorisation des synopsis | `donnees/catalogue.py` | `Catalogue.__init__()`, `sim_resume()`, `termes_communs()` |
+| Colonnes attendues, validation et préparation du catalogue | `config/catalogue.py`, `donnees/catalogue.py` | `COLONNES_REQUISES`, `lire_catalogue()`, `_valider_structure()`, `_preparer_colonnes()`, `_valider_donnees()` |
+| Calcul de la popularité et de la qualité | `donnees/catalogue.py` | `Catalogue._calculer_popularite()`, `Catalogue._calculer_qualite()` |
+| Vectorisation des synopsis | `donnees/catalogue.py` | `Catalogue._vectoriser_resumes()`, `sim_resume()`, `termes_communs()` |
 | Structure de la base SQLite | `donnees/base.py` | `SCHEMA`, `initialiser()` |
 | Gestion des réactions et notes | `donnees/interactions.py` | `basculer()`, `noter()` |
 | Valeurs par défaut et réglages du moteur | `config/reglages_moteur.py` | `PARAMS_DEFAUT`, `REGLAGES`, `PRESETS` |
-| Calcul des critères et des scores | `moteur/recommandation.py` | `similaires()`, `pour_toi()`, fonctions `_critere_*` |
-| Préférences et récence des interactions | `moteur/profil_membre.py` | `profil_membre()`, `poids_recence()` |
+| Coefficients et seuils algorithmiques | `config/reglages_moteur.py` | Constantes du profil, des recommandations, de la sélection, des explications et de l'évaluation |
+| Calcul des critères et des scores | `moteur/recommandation.py` | `similaires()`, `pour_toi()`, fonctions `_critere_*` et `_criteres_*` |
+| Préférences, répartition des goûts et récence des interactions | `moteur/profil_membre.py` | `profil_membre()`, `distribution_gouts_genres()`, `poids_recence()` |
 | Filtrage collaboratif | `moteur/communaute.py` | `Communaute` |
-| Diversité, calibrage et sagas | `moteur/selection.py` | `selectionner()`, `_choix_diversifie()`, `_regle_saga()` |
+| Diversité, calibrage et sagas | `moteur/selection.py` | `selectionner()`, `_preselectionner_candidats()`, `_choix_diversifie()`, `_regle_saga()` |
 | Explications des recommandations | `moteur/explications.py` | `pourquoi()` |
 | Évaluation du moteur | `moteur/evaluation.py` | `evaluer()` |
 | Profils et interactions synthétiques | `demo/profils.py`, `demo/generation.py` | `DEMOS`, `TRIBUS`, `generer()` |
+
+Les paramètres modifiables depuis l'administration et les constantes algorithmiques sont distingués dans `config/reglages_moteur.py`. Les premiers définissent les réglages accessibles à l'administrateur ; les secondes définissent les coefficients, seuils et autres valeurs utilisés dans les calculs du moteur. Les modifications de ces constantes nécessitent une intervention dans le code.
 
 ### Interface et navigation
 
@@ -113,8 +119,8 @@ Le message de confirmation est affiché par `afficher_toasts()` dans `app.py`, a
 
 ## ⚠️ Points de vigilance techniques
 
-- **Cache :** les arguments préfixés par `_` sont exclus de la clé de cache Streamlit. Le catalogue est identifié par le SHA-256 du CSV, tandis que la communauté est identifiée par le nombre d'interactions et leur identifiant maximal. Une modification du catalogue ou d'une note existante peut donc laisser la communauté en cache avec des données obsolètes.
-- **Index de recherche :** le JSON utilise des listes ordonnées pour représenter les films. Toute modification de leur structure implique une adaptation du JavaScript. Le nom du fichier dépend des `tconst` et de la constante `VERSION` dans `recherche/index.py` ; une modification des métadonnées à identifiants constants peut nécessiter une régénération explicite.
+- **Cache :** les arguments préfixés par `_` sont exclus de la clé de cache Streamlit. Le catalogue est identifié par le SHA-256 du CSV, tandis que la communauté est identifiée par le nombre d'interactions et leur identifiant maximal. Le catalogue ne doit pas être modifié pendant l'exécution de l'application, car la clé du cache communautaire ne dépend pas de son contenu. Une modification de note existante peut également ne pas déclencher le recalcul de la communauté.
+- **Index de recherche :** le JSON utilise des listes ordonnées pour représenter les films et les personnes. Toute modification de leur structure implique une adaptation du JavaScript. Le nom du fichier dépend des `tconst` et de la constante `VERSION_INDEX` dans `recherche/index.py` ; une modification des métadonnées à identifiants constants peut nécessiter une régénération explicite, même après un redémarrage de l'application. La modification de `VERSION_INDEX` permet de forcer cette régénération.
 - **Interface Streamlit :** certaines clés de widgets, certains libellés et le nom du composant `recherche.fttp_recherche` sont utilisés par les sélecteurs CSS. Leur modification peut affecter le style ou la conservation de l'état de session. L'ordre des fichiers CSS assemblés dans `interface/theme.py` détermine la cascade des styles.
 - **Ressources statiques :** Streamlit sert le dossier `static/` à l'adresse relative `app/static/`. Les chemins des ressources sont centralisés dans `config/chemins.py`.
 - **Base de développement :** la variable d'environnement `FTTP_BDD` permet de travailler sur un fichier SQLite distinct. Les changements de schéma et la régénération des membres fictifs peuvent ainsi être testés sur une base dédiée.

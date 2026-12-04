@@ -49,7 +49,7 @@ L'interface propose également un affichage adapté aux mobiles, activable manue
 
 L'application utilise le catalogue enrichi `data/processed/catalogue_enrichi.csv`, composé de 24 colonnes et généré par le pipeline de traitement des données.
 
-Le module `donnees/catalogue.py` contrôle les colonnes attendues et les identifiants IMDb, puis prépare les données pour leur exploitation : types numériques, listes d'acteurs et de réalisateurs, index de recherche, scores de qualité et de popularité, représentation vectorielle des synopsis.
+Le module donnees/catalogue.py assure la lecture, la validation et la préparation du catalogue. Il contrôle notamment les colonnes obligatoires, les identifiants IMDb et les valeurs numériques avant de construire les caractéristiques utilisées par le moteur : index des acteurs et réalisateurs, scores de qualité et de popularité, représentation vectorielle des synopsis.
 
 L'identifiant IMDb `tconst` constitue la clé de liaison entre le catalogue et les interactions enregistrées dans la base. Pour les calculs, les films disposent également d'une position numérique dans le catalogue chargé en mémoire.
 
@@ -101,7 +101,7 @@ Il propose deux modes principaux : trouver des films proches d'un film de réfé
 
 ### Critères et pondération
 
-Les différents critères sont ramenés à des valeurs comprises entre 0 et 1. Le moteur construit un score par somme pondérée des critères, avec notamment une pénalité liée aux synopsis des films rejetés dans le mode personnalisé. Les réglages de l'administration permettent de modifier l'importance relative des critères sans changer le code.
+La plupart des critères sont ramenés à des valeurs comprises entre 0 et 1. Le critère de popularité est centré sur 0 et prend des valeurs comprises entre -1 et 1. Le moteur construit un score par somme pondérée des critères, avec notamment une pénalité liée aux synopsis des films rejetés dans le mode personnalisé. Les réglages de l'administration permettent de modifier l'importance relative des critères sans changer le code.
 
 | Critère | Méthode |
 |---|---|
@@ -173,7 +173,7 @@ Les scores obtenus ne constituent donc pas une preuve de performance auprès d'u
 
 ## ⚙️ Mise en cache, recherche et médias
 
-Streamlit réexécute le script lors des interactions avec l'interface. Pour éviter de reconstruire le catalogue et ses représentations à chaque interaction, `st.cache_resource` conserve en mémoire les objets calculés. Le cache du catalogue utilise une empreinte SHA-256 du contenu du CSV ; le cache communautaire utilise une version des interactions. L'invalidation du cache communautaire lors d'un changement du catalogue reste à vérifier.
+Streamlit réexécute le script lors des interactions avec l'interface. Pour éviter de reconstruire le catalogue et ses représentations à chaque interaction, `st.cache_resource` conserve en mémoire les objets calculés. Le cache du catalogue utilise une empreinte SHA-256 du contenu du CSV ; le cache communautaire utilise une version des interactions. Le catalogue est considéré comme immuable pendant l'exécution de l'application. Toute reconstruction ou modification du catalogue doit être effectuée après l'arrêt de l'application, puis suivie d'un redémarrage.
 
 La recherche prédictive utilise un composant HTML/JavaScript qui filtre directement dans le navigateur un index JSON généré dans `app/static/`. Cette approche évite de relancer Python à chaque caractère saisi. Le nom de l'index dépend des identifiants des films et d'une version interne ; une modification des métadonnées à identifiants constants ne provoque pas nécessairement sa régénération.
 

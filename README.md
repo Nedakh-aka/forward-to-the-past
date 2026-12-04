@@ -4,9 +4,13 @@ Projet collectif de formation Data Analyst (Wild Code School), consacré à l'é
 
 ## 🎬 Présentation du projet
 
-Forward to the Past s'inscrit dans le cadre d'un appel à projets fictif du CNC. Le projet associe la constitution d'un catalogue de films à une application de ciné-club permettant de découvrir des films selon ses goûts.
+Forward to the Past s'inscrit dans le cadre d'un appel à projets fictif du CNC. Le projet associe la constitution d'un catalogue de films à une application de ciné-club permettant de découvrir des œuvres selon ses goûts.
 
-Le travail porte sur la préparation et l'enrichissement des données cinématographiques, la construction d'un moteur de recommandation et l'exploitation de ses résultats dans une interface interactive.
+Le projet s'articule autour de trois axes :
+
+- La création et l'enrichissement d'un catalogue de films à partir de plusieurs sources de données cinématographiques.
+- La construction d'un moteur de recommandation hybride, combinant les caractéristiques des films, les préférences et interactions des membres ainsi que le filtrage collaboratif.
+- L'exploitation de ces données et des recommandations dans une application interactive Streamlit.
 
 ## 🏗️ Vue d'ensemble
 
@@ -24,11 +28,13 @@ flowchart TD
     H --> J[Recommandations de films]
 ```
 
-Le pipeline est exécuté depuis `main.py`. L'application utilise le catalogue enrichi ainsi qu'une base SQLite pour les préférences et interactions des membres de démonstration.
+Le pipeline est exécuté depuis `main.py`. Le catalogue enrichi constitue la source de référence de l'application. Les comptes, préférences, interactions et réglages du moteur sont conservés séparément dans une base SQLite.
+
+Cette séparation permet de reconstruire le catalogue indépendamment des données enregistrées dans l'application. Les films sont identifiés par leur identifiant IMDb (`tconst`).
 
 ## ⚙️ Installation de l'environnement Python
 
-Prérequis : Git, Python 3.12 (version utilisée lors de la recette : 3.12.10), une connexion Internet pour télécharger les sources IMDb et afficher les affiches TMDB, ainsi que suffisamment d'espace disque pour les données et les exports.
+Prérequis : Git, Python 3.12 (version utilisée lors de la recette initiale : 3.12.10), une connexion Internet pour télécharger les sources IMDb et afficher les affiches TMDB, ainsi que suffisamment d'espace disque pour les données et les exports.
 
 ### 1. Cloner le dépôt
 
@@ -62,6 +68,8 @@ source .venv/bin/activate
 ```bash
 python -m pip install -r requirements.txt
 ```
+
+Le fichier `requirements.txt` rassemble les dépendances du pipeline de données et de l'application Streamlit.
 
 ### 5. Vérifier l'installation
 
@@ -114,8 +122,8 @@ Cette commande crée le catalogue filtré puis l'enrichit à partir des sources 
 
 | Commande | Comportement |
 |---|---|
-| `python main.py` | Réutilise les archives IMDb présentes, télécharge celles qui manquent et enrichit depuis les sources brutes. |
-| `python main.py -i` | Génère les six fichiers intermédiaires et les utilise pour l'enrichissement (sources intermédiaires utiles pour d'autres traitements). |
+| `python main.py` | Réutilise les archives IMDb présentes, télécharge celles qui manquent et enrichit le catalogue depuis les sources brutes. |
+| `python main.py -i` | Génère les six fichiers intermédiaires et les utilise pour l'enrichissement. Ces fichiers peuvent également servir à d'autres traitements. |
 | `python main.py -f` | Force le téléchargement des cinq archives IMDb, même si elles sont déjà présentes. |
 | `python main.py -if` | Combine le téléchargement forcé et la génération des fichiers intermédiaires. |
 
@@ -127,15 +135,17 @@ python main.py --help
 
 L'option `-f` concerne uniquement les archives IMDb ; elle ne télécharge pas le fichier TMDB ni les suppléments. Le mode `-i` régénère les intermédiaires à chaque exécution du programme.
 
-Le terminal affiche la progression des traitements. La durée dépend de la machine, du mode choisi et du débit Internet. Lors de la recette sous Windows, une exécution standard avec les archives locales a pris environ 7 minutes.
+Le terminal affiche la progression des traitements. La durée dépend de la machine, du mode choisi et du débit Internet. Lors de la recette initiale sous Windows, une exécution standard avec les archives locales a pris environ 7 minutes.
 
 ### Fichiers générés
 
 - `data/processed/catalogue.csv` : catalogue filtré avant enrichissement (18 colonnes).
-- `data/processed/catalogue_enrichi.csv` : catalogue final enrichi (24 colonnes), fichier utilisé par l'application Streamlit.
+- `data/processed/catalogue_enrichi.csv` : catalogue final enrichi (24 colonnes), utilisé par l'application Streamlit.
 - `data/interim/` : six sources réduites, générées uniquement avec l'option `-i` lors d'une exécution de `main.py`.
 
 Les fichiers de sortie correspondants sont remplacés lors de leur régénération. Une exécution réussie se termine par le message `Construction du catalogue terminée` et affiche le chemin du catalogue final ainsi que le temps total.
+
+Le catalogue est considéré comme immuable pendant l'exécution de l'application. Arrêter Streamlit avant de reconstruire ou de remplacer le catalogue, puis relancer l'application. Si les métadonnées indexées changent sans modification des identifiants IMDb, supprimer également les fichiers `app/static/recherche_*.json` avant le redémarrage afin de régénérer l'index de recherche.
 
 ## 🚀 Lancer l'application Streamlit
 
@@ -153,17 +163,21 @@ Au premier lancement sur une base vide, l'application crée la base SQLite `app/
 | Espace | Fonctionnalités principales |
 |---|---|
 | Pour toi | Recommandations personnalisées selon les préférences et les interactions du membre. |
-| Explorer | Recherche et filtrage du catalogue. |
+| Explorer | Recherche par titre, acteur ou réalisateur et filtrage du catalogue. |
 | 88 MPH | Découverte de films similaires, exploration par année ou selon une humeur. |
 | Mes films | Favoris, films à voir, films rejetés et carnet de séances. |
 | Profil | Préférences et statistiques du membre. |
 | Administration | Indicateurs d'activité, réglages et évaluation du moteur. |
 
-Le code d'accès à l'administration en démonstration locale est `007`. Pour en savoir plus sur les comptes, le moteur et son paramétrage, consulter le [README de l'application](app/README.md).
+Le code d'accès à l'administration en démonstration locale est `007`. Il ne doit pas être conservé pour un déploiement accessible à des tiers.
+
+Pour en savoir plus sur les comptes, le moteur et son paramétrage, consulter le [README de l'application](app/README.md).
 
 L'application peut être relancée sans reconstruire le catalogue : les données du catalogue et les interactions enregistrées sont conservées sur disque.
 
 ## 🧪 Tests et reproductibilité
+
+### Validation du pipeline
 
 Le script `tests/test_pipeline.sh` vérifie le fonctionnement du pipeline : schéma et intégrité des catalogues, gestion des sources manquantes, options d'exécution et équivalence des résultats entre les modes raw et interim lorsque les sources sont identiques.
 
@@ -185,33 +199,46 @@ La campagne complète nécessite plusieurs exécutions du pipeline et plusieurs 
 
 Les résultats du catalogue dépendent des versions des sources utilisées. La comparaison de deux exécutions suppose donc de disposer des mêmes données d'entrée.
 
+### Validation de l'application et du moteur
+
+La validation du pipeline ne couvre pas les recommandations ni les parcours utilisateur de l'application Streamlit.
+
+La vérification de l'application repose notamment sur la recette des fonctionnalités depuis l'interface. La non-régression du moteur consiste à comparer les résultats de deux versions du code à données, profils et réglages identiques.
+
+L'espace d'administration propose également une évaluation hors ligne du moteur, distincte des tests de non-régression. Les résultats obtenus sur les membres fictifs permettent de comparer des réglages dans un cadre expérimental, mais ne constituent pas une mesure de performance auprès de spectateurs réels.
+
+Le protocole d'évaluation et ses limites sont décrits dans la documentation de l'application.
+
 ## 📁 Structure du projet
 
 ```text
 forward-to-the-past/
-├── app/                             # Application Streamlit
-│   └── README.md                    # Documentation de l'application
-├── dashboard/                       # Espace réservé aux tableaux de bord
+├── app/                                # Application Streamlit
+│   ├── app.py                          # Point d'entrée de l'application
+│   └── README.md                       # Documentation de l'application
+├── dashboard/                          # Espace réservé aux tableaux de bord
 ├── data/
-│   ├── raw/                         # Sources brutes IMDb et TMDB
-│   ├── interim/                     # Sources réduites générées
-│   ├── processed/                   # Catalogue filtré et catalogue final
-│   └── supplements/                 # Données complémentaires
+│   ├── raw/                            # Sources brutes IMDb et TMDB
+│   ├── interim/                        # Sources réduites générées
+│   ├── processed/                      # Catalogue filtré et catalogue final
+│   └── supplements/                    # Données complémentaires
 ├── docs/
-│   └── application/                 # Documentation technique de l'application
+│   └── application/
+│       ├── GUIDE_DEVELOPPEMENT.md       # Architecture et maintenance
+│       └── LIMITES_ET_AMELIORATIONS.md  # Limites et pistes d'évolution
 ├── notebooks/
-│   ├── 01_creation_catalogue.ipynb  # Création et filtrage du catalogue
+│   ├── 01_creation_catalogue.ipynb     # Création et filtrage du catalogue
 │   └── 02_enrichissement_catalogue.ipynb # Enrichissement du catalogue
 ├── src/
-│   ├── reduction_sources.py         # Lecture et réduction des sources
-│   └── exporter_sources_reduites.py # Export des fichiers intermédiaires
+│   ├── reduction_sources.py            # Lecture et réduction des sources
+│   └── exporter_sources_reduites.py    # Export des fichiers intermédiaires
 ├── tests/
-│   └── test_pipeline.sh            # Tests d'intégration du pipeline
-├── .env.example                     # Exemple de variables d'environnement
-├── .gitignore                       # Règles d'exclusion Git
-├── main.py                          # Point d'entrée du pipeline
-├── README.md                        # Documentation du dépôt
-└── requirements.txt                 # Dépendances Python
+│   └── test_pipeline.sh               # Tests d'intégration du pipeline
+├── .env.example                        # Exemple de variables d'environnement
+├── .gitignore                          # Règles d'exclusion Git
+├── main.py                             # Point d'entrée du pipeline
+├── README.md                           # Documentation du dépôt
+└── requirements.txt                    # Dépendances Python
 ```
 
 Les sources brutes, les fichiers intermédiaires et les catalogues générés sont exclus du suivi Git. La base SQLite, les index de recherche générés et les secrets Streamlit sont également exclus. Les fichiers `.gitkeep` permettent de conserver les dossiers vides dans le dépôt.
