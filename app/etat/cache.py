@@ -1,4 +1,8 @@
-"""Gestion du cache du catalogue et des données communautaires."""
+"""Gestion du cache du catalogue et des données communautaires.
+
+Le catalogue est considéré comme immuable pendant l'exécution
+de l'application.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -22,24 +26,31 @@ def catalogue() -> Catalogue | None:
     """Charge le catalogue avec mise en cache, ou retourne None en cas d'erreur."""
     try:
         contenu = CHEMIN_CATALOGUE.read_bytes()
-        return _catalogue(hashlib.sha256(contenu).hexdigest(), contenu)
-    except FileNotFoundError as e:
-        st.error(str(e))
+        empreinte = hashlib.sha256(contenu).hexdigest()
+
+        return _catalogue(empreinte, contenu)
+
+    except FileNotFoundError as erreur:
+        st.error(str(erreur))
         return None
-    except (OSError, UnicodeError, ValueError) as e:
-        st.error(f"Impossible d'ouvrir le catalogue : {e}")
+
+    except (OSError, ValueError) as erreur:
+        st.error(f"Impossible d'ouvrir le catalogue : {erreur}")
         return None
 
 
 @st.cache_resource(max_entries=3, show_spinner=False)
-def _communaute(_cat: Catalogue, version: str) -> Communaute:
+def _communaute(
+    _catalogue: Catalogue,
+    version_interactions: str,
+) -> Communaute:
     """Charge la communauté en mémoire avec une clé de cache liée aux interactions."""
-    return Communaute(_cat, interactions.toutes_interactions())
+    return Communaute(_catalogue, interactions.toutes_interactions())
 
 
-def communaute(cat) -> Communaute:
-    """Données communautaires à jour (recalculées seulement si les interactions ont changé)."""
-    return _communaute(cat, interactions.version_communaute())
+def communaute(catalogue: Catalogue) -> Communaute:
+    """Retourne la communauté selon la version des interactions."""
+    return _communaute(catalogue, interactions.version_communaute())
 
 
 def parametres() -> dict:
