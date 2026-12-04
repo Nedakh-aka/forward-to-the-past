@@ -1,0 +1,57 @@
+/* Animations (transform et opacity seulement) et pont caché du cadran temporel */
+@keyframes ft-logo-entree{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes ft-filet-trace{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ft-carte-entree{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes ft-fondu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* « scale » et non « transform » : le thème force transform:none!important sur ces boutons (15_onglets_et_boutons_80s.css) */
+/* l'emoji seul bouge : aucun anneau, aucun halo, le fond du bouton ne grossit pas */
+@keyframes ft-pop{
+ 0%{scale:1;rotate:0deg}
+ 30%{scale:2.6;rotate:-16deg}
+ 55%{scale:.85;rotate:9deg}
+ 75%{scale:1.2;rotate:-4deg}
+ 100%{scale:1;rotate:0deg}}
+/* 1 · titres : le logo glisse, le filet se trace */
+.ft-tf-logo{animation:ft-logo-entree .45s cubic-bezier(.2,.8,.2,1) both}
+.ft-tf-fil{transform-origin:left center;animation:ft-filet-trace .7s .15s cubic-bezier(.2,.8,.2,1) both}
+/* 2 · survol des cartes : liseré néon et ombre fuchsia (le zoom de l'affiche existe déjà) */
+[class*="st-key-carte_"]{transition:box-shadow .25s ease,transform .25s ease}
+[class*="st-key-carte_"]:hover{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(35,229,255,.9),0 0 26px 2px rgba(35,229,255,.5),0 0 60px 8px rgba(243,32,175,.55),0 22px 60px rgba(243,32,175,.45)}
+/* 3 · cartes d'une grille : arrivée en cascade */
+[class*="st-key-grille_"]>*{animation:ft-carte-entree .45s ease-out backwards}
+[class*="st-key-grille_"]>:nth-child(2){animation-delay:.045s}
+[class*="st-key-grille_"]>:nth-child(3){animation-delay:.09s}
+[class*="st-key-grille_"]>:nth-child(4){animation-delay:.135s}
+[class*="st-key-grille_"]>:nth-child(5){animation-delay:.18s}
+[class*="st-key-grille_"]>:nth-child(6){animation-delay:.225s}
+[class*="st-key-grille_"]>:nth-child(7){animation-delay:.27s}
+[class*="st-key-grille_"]>:nth-child(8){animation-delay:.315s}
+/* 4 · fondu des éléments qui apparaissent (changement de page) ; « backwards » : l'état « en cours de calcul » reste intact */
+.stMainBlockContainer .stElementContainer{animation:ft-fondu 2s ease-out backwards}
+/* barre de recherche (composant Streamlit) : hauteur réservée dès le départ ; sinon l'iframe démarre à 2 px puis passe à 46 px et pousse le contenu */
+iframe.stCustomComponentV1{min-height:46px}
+/* 7 · réactions ❤️ ➕ 🤮 : appui enfoncé et « pop » quand la réaction s'active */
+/* aucun carré autour de l'emoji (ni actif, ni au survol) : l'état actif se voit à l'emoji en couleur, les autres sont grisés */
+[class*="st-key-reac_"] button[data-testid],[class*="st-key-reac_"] button[data-testid]:hover,
+[class*="st-key-reac_"] button[data-testid]:focus,[class*="st-key-reac_"] button[data-testid]:active{background:transparent!important;box-shadow:none!important}
+[class*="st-key-reac_"] button p{transition:scale .12s ease;display:inline-block}
+[class*="st-key-reac_"] button:active p{scale:.8}
+[class*="st-key-reac_"] button[data-testid="stBaseButton-primary"] p{animation:ft-pop .75s cubic-bezier(.3,1.4,.5,1);position:relative;z-index:3}
+/* convecteur au repos (avant lancement) : bloc complet, sans film ; « ? » qui clignote, flux lent, compteur à 0 */
+.cv.attente .cv-mph{--mph:0}
+.cv.attente .cv-calcul{visibility:hidden}
+.cv.attente .cv-mystere{opacity:1}
+.cv.attente .cv-mystere span{animation:cv-clignote 1.2s steps(2) infinite}
+.cv.attente .cv-tube b{animation:cv-flux 2.6s linear infinite}
+.cv.attente .cv-noeud{animation:cv-respire 2.4s ease-in-out infinite}
+.cv.attente .cv-titre{color:var(--ft-doux);letter-spacing:.2em}
+@media (prefers-reduced-motion:reduce){.cv.attente .cv-mystere span,.cv.attente .cv-tube b,.cv.attente .cv-noeud{animation:none}}
+/* conteneur du cadran : suit la hauteur de l'iframe une fois qu'elle a été calculée par cadran.html (attribut style) ;
+   tant qu'elle ne l'est pas, la hauteur d'origine est gardée (pas de chevauchement) */
+[data-testid="stElementContainer"]:has(>iframe[srcdoc*="ft-destination-circuit"][style*="height"]){height:auto!important;flex:0 0 auto!important}
+/* pont caché du cadran temporel (88 MPH › Destination année) : le champ reçoit l'année validée par le cadran */
+.st-key-dest_pont{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (prefers-reduced-motion:reduce){
+ .ft-tf-logo,.ft-tf-fil,[class*="st-key-grille_"]>*,.stMainBlockContainer .stElementContainer,[class*="st-key-reac_"] button[data-testid="stBaseButton-primary"] p{animation:none}
+ [class*="st-key-carte_"],[class*="st-key-reac_"] button p{transition:none}
+}

@@ -1,0 +1,1129 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><style>
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:600;src:url(app/static/polices/plus-jakarta-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;src:url(app/static/polices/plus-jakarta-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;src:url(app/static/polices/plus-jakarta-sans-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Share Tech Mono';font-style:normal;font-weight:400;src:url(app/static/polices/share-tech-mono-latin-400-normal.woff2) format('woff2')}
+html,body{margin:0;background:transparent}</style></head><body>
+<div id="ft-destination-circuit" lang="fr">
+      <style>
+        #ft-destination-circuit {
+          /* Palette LED fidèle aux circuits temporels DeLorean */
+          --ft-red-led: #ff3814;
+          --ft-red-off: #270c0a;
+
+          --ft-green-led: #1ef554;
+          --ft-green-off: #092110;
+
+          --ft-font-ui: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, sans-serif;
+          --ft-font-mono: "Share Tech Mono", ui-monospace, monospace;
+
+          container-type: inline-size;
+          font-family: var(--ft-font-ui);
+          width: 100%;
+          max-width: 760px;
+          margin: 0 auto;
+          user-select: none;
+        }
+
+        #ft-destination-circuit *,
+        #ft-destination-circuit *::before,
+        #ft-destination-circuit *::after {
+          box-sizing: border-box;
+        }
+
+        /* Boîtier externe noir anodisé (encadrement tableau de bord) */
+        #ft-destination-circuit .bezel {
+          position: relative;
+          padding: clamp(6px, 1.3cqw, 11px);
+          border-radius: clamp(12px, 2.2cqw, 18px);
+          background: linear-gradient(180deg, #1b1b20 0%, #09090c 100%);
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          box-shadow:
+            0 0 0 1px rgba(0, 0, 0, 0.8),
+            inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        }
+
+        /* Plastron métallique en aluminium moulé brossé */
+        #ft-destination-circuit .panel {
+          position: relative;
+          margin: 0;
+          border-radius: clamp(8px, 1.6cqw, 13px);
+          overflow: hidden;
+          border: 1px solid #2a2a30;
+          background:
+            repeating-linear-gradient(
+              180deg,
+              rgba(255, 255, 255, 0.03) 0px,
+              rgba(255, 255, 255, 0.03) 1px,
+              rgba(0, 0, 0, 0.04) 1px,
+              rgba(0, 0, 0, 0.04) 3px
+            ),
+            radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.14), transparent 55%),
+            radial-gradient(ellipse at 85% 90%, rgba(0, 0, 0, 0.35), transparent 60%),
+            linear-gradient(175deg, #6b6b70 0%, #525258 28%, #434349 58%, #58585e 85%, #3d3d43 100%);
+          box-shadow:
+            inset 0 2px 2px rgba(255, 255, 255, 0.24),
+            inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Secousse en cas d'erreur de saisie */
+        #ft-destination-circuit .panel.is-error {
+          animation: ft-shake 340ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+        }
+
+        @keyframes ft-shake {
+          15%, 85% { transform: translateX(-2px); }
+          30%, 70% { transform: translateX(4px); }
+          45%, 60% { transform: translateX(-4px); }
+        }
+
+        /* Chaque rangée temporelle (Destination / Présent) */
+        #ft-destination-circuit .circuit-row {
+          position: relative;
+          padding: clamp(12px, 2.5cqw, 22px) clamp(10px, 3cqw, 26px) clamp(10px, 2.1cqw, 18px);
+        }
+
+        /* Rainure horizontale profonde séparant les deux circuits */
+        #ft-destination-circuit .circuit-row + .circuit-row {
+          border-top: 3px solid #16161a;
+          box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18);
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, transparent 18%);
+        }
+
+        /* Grille des modules : MOIS (3) | JOUR (2) | ANNÉE (4) | ACTION ou HEURE */
+        #ft-destination-circuit .rack {
+          display: grid;
+          grid-template-columns: minmax(0, 2.85fr) minmax(0, 1.9fr) minmax(0, 3.65fr) minmax(66px, 2.05fr);
+          gap: clamp(6px, 1.7cqw, 16px);
+          align-items: end;
+        }
+
+        #ft-destination-circuit .module {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: clamp(5px, 1cqw, 8px);
+          min-width: 0;
+        }
+
+        /* Étiquettes Dymo rouges embossées au-dessus des afficheurs */
+        #ft-destination-circuit .dymo-red {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 5px;
+          padding: 0.22em 0.8em;
+          min-width: 72%;
+          color: #f4ece8;
+          background: linear-gradient(180deg, #8e1717 0%, #680c0c 55%, #540808 100%);
+          border: 1px solid #a82a2a;
+          border-bottom-color: #2f0404;
+          border-radius: 2px;
+          box-shadow:
+            0 2px 3px rgba(0, 0, 0, 0.55),
+            inset 0 1px 0 rgba(255, 255, 255, 0.22);
+          font-size: clamp(9px, 1.7cqw, 14px);
+          font-weight: 800;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.18);
+          white-space: nowrap;
+        }
+
+        #ft-destination-circuit .edit-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: #ffb84d;
+          flex-shrink: 0;
+        }
+
+        /* Cavité noire profonde abritant les LED (sans aucun flou ni reflet blanc) */
+        #ft-destination-circuit .display-box {
+          position: relative;
+          width: 100%;
+          height: clamp(46px, 11.4cqw, 96px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: clamp(2px, 0.45cqw, 5px);
+          padding: clamp(5px, 1.1cqw, 10px) clamp(5px, 1.2cqw, 11px);
+          background: #050202;
+          border: 2px solid #161416;
+          border-top-color: #0b0a0c;
+          border-bottom-color: rgba(255, 255, 255, 0.2);
+          border-radius: 4px;
+          box-shadow:
+            inset 0 4px 10px rgba(0, 0, 0, 0.96),
+            0 1px 0 rgba(255, 255, 255, 0.18);
+          overflow: hidden;
+        }
+
+        #ft-destination-circuit .row-dest .display-box {
+          background: #050202;
+        }
+
+        #ft-destination-circuit .row-present .display-box {
+          background: #020603;
+        }
+
+        /* Champ ANNÉE cliquable et éditable */
+        #ft-destination-circuit .year-box {
+          cursor: text;
+          transition: border-color 150ms ease;
+        }
+
+        #ft-destination-circuit .year-box:hover {
+          border-color: #6b2b20;
+        }
+
+        #ft-destination-circuit .year-box:focus-within {
+          border-color: #ff7b3b;
+          outline: 2px solid rgba(255, 123, 59, 0.55);
+          outline-offset: 1px;
+        }
+
+        #ft-destination-circuit .year-box input {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          margin: 0;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          color: transparent;
+          -webkit-text-fill-color: transparent;
+          caret-color: transparent;
+          cursor: text;
+          font: 16px/1 monospace;
+          z-index: 2;
+        }
+
+        #ft-destination-circuit .year-box input::selection {
+          background: transparent;
+          color: transparent;
+        }
+
+        /* SVG des chiffres et lettres (légère inclinaison façon DeLorean) */
+        #ft-destination-circuit .display-box svg {
+          display: block;
+          flex: 1 1 0;
+          height: 90%;
+          max-width: 100%;
+          min-width: 0;
+          overflow: visible;
+          transform: skewX(-6deg);
+        }
+
+        /* Segments LED : Rouge DeLorean (Destination) - net sans flou */
+        #ft-destination-circuit .row-dest .seg {
+          fill: var(--ft-red-off);
+          transition: fill 55ms linear;
+        }
+
+        #ft-destination-circuit .row-dest .seg.on {
+          fill: var(--ft-red-led);
+        }
+
+        /* Marqueurs du bas clignotants pour indiquer la saisie de l'année */
+        #ft-destination-circuit .row-dest .seg.blink-cursor {
+          animation: ft-blink-cursor 1s steps(2, start) infinite;
+        }
+
+        @keyframes ft-blink-cursor {
+          0% { fill: var(--ft-red-led); }
+          50% { fill: var(--ft-red-off); }
+        }
+
+        /* Segments LED : Vert DeLorean (Temps Présent) - net sans flou */
+        #ft-destination-circuit .row-present .seg {
+          fill: var(--ft-green-off);
+        }
+
+        #ft-destination-circuit .row-present .seg.on {
+          fill: var(--ft-green-led);
+        }
+
+        /* Deux points clignotants pour l'heure présente */
+        #ft-destination-circuit .colon {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: clamp(5px, 1.4cqw, 12px);
+          padding: 0 clamp(1px, 0.3cqw, 3px);
+          flex-shrink: 0;
+        }
+
+        #ft-destination-circuit .colon i {
+          display: block;
+          width: clamp(3px, 0.7cqw, 6px);
+          height: clamp(3px, 0.7cqw, 6px);
+          border-radius: 50%;
+          background: var(--ft-green-led);
+          transition: opacity 120ms linear;
+        }
+
+        #ft-destination-circuit .colon.off i {
+          opacity: 0.16;
+        }
+
+        /* Bouton mécanique cockpit VALIDER */
+        #ft-destination-circuit .trigger-well {
+          width: 100%;
+          height: clamp(46px, 11.4cqw, 96px);
+          padding: clamp(3px, 0.75cqw, 6px);
+          border-radius: 5px;
+          background: linear-gradient(180deg, #101014, #1e1d22);
+          border: 1px solid #16151a;
+          border-bottom-color: rgba(255, 255, 255, 0.22);
+          box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.9);
+          display: flex;
+        }
+
+        #ft-destination-circuit .btn-validate {
+          width: 100%;
+          height: 100%;
+          margin: 0;
+          padding: 0 4px;
+          cursor: pointer;
+          border: 1px solid #ffbe73;
+          border-bottom: 3px solid #8a2c0c;
+          border-radius: 3px;
+          background: linear-gradient(180deg, #ff9d3b 0%, #ef5a1a 60%, #c8380b 100%);
+          color: #1f0902;
+          font-family: var(--ft-font-ui);
+          font-size: clamp(9px, 1.75cqw, 15px);
+          font-weight: 900;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          text-shadow: 0 1px 0 rgba(255, 210, 150, 0.55);
+          box-shadow:
+            inset 0 1px 1px rgba(255, 232, 195, 0.7),
+            0 2px 6px rgba(0, 0, 0, 0.7);
+          transition: transform 80ms ease, filter 120ms ease;
+        }
+
+        #ft-destination-circuit .btn-validate:hover {
+          filter: brightness(1.08);
+        }
+
+        #ft-destination-circuit .btn-validate:active,
+        #ft-destination-circuit .panel.is-busy .btn-validate {
+          transform: translateY(1px);
+          border-bottom-width: 1px;
+          filter: brightness(0.95);
+        }
+
+        #ft-destination-circuit .btn-validate:focus-visible {
+          outline: 2px solid #ffd28c;
+          outline-offset: 2px;
+        }
+
+        /* Étiquette Dymo noire embossée sous chaque rangée */
+        #ft-destination-circuit .row-caption {
+          display: flex;
+          justify-content: center;
+          margin-top: clamp(8px, 1.7cqw, 14px);
+        }
+
+        #ft-destination-circuit .dymo-black {
+          display: inline-block;
+          padding: 0.24em 1.25em;
+          color: #e9e6e2;
+          background: linear-gradient(180deg, #1b1b1f 0%, #0d0d10 60%, #070709 100%);
+          border: 1px solid #303036;
+          border-bottom-color: #040406;
+          border-radius: 2px;
+          box-shadow:
+            0 2px 4px rgba(0, 0, 0, 0.65),
+            inset 0 1px 0 rgba(255, 255, 255, 0.16);
+          font-size: clamp(9px, 1.7cqw, 14px);
+          font-weight: 800;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8);
+          white-space: nowrap;
+        }
+
+        #ft-destination-circuit .sr-only {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+
+        /* Adaptation aux conteneurs étroits (mobile / sidebar) */
+        @container (max-width: 440px) {
+          #ft-destination-circuit .circuit-row {
+            padding: 10px 8px 9px;
+          }
+          #ft-destination-circuit .rack {
+            gap: 4px;
+            grid-template-columns: minmax(0, 2.75fr) minmax(0, 1.85fr) minmax(0, 3.6fr) minmax(56px, 2fr);
+          }
+          #ft-destination-circuit .display-box {
+            padding: 4px 3px;
+            gap: 1px;
+          }
+          #ft-destination-circuit .dymo-red {
+            padding: 0.18em 0.45em;
+            letter-spacing: 0.06em;
+          }
+          #ft-destination-circuit .dymo-black {
+            letter-spacing: 0.11em;
+            padding: 0.2em 0.8em;
+          }
+          #ft-destination-circuit .trigger-well {
+            padding: 2px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          #ft-destination-circuit .seg,
+          #ft-destination-circuit .panel.is-error {
+            transition: none;
+            animation: none;
+          }
+          #ft-destination-circuit .row-dest .seg.blink-cursor {
+            animation: none;
+            fill: var(--ft-red-led);
+          }
+        }
+      </style>
+
+      <div class="bezel">
+        <form class="panel" novalidate>
+          <!-- RANGÉE 1 : DATE DE DESTINATION (ROUGE · INTERACTIVE) -->
+          <section class="circuit-row row-dest" aria-label="Date de destination">
+            <div class="rack">
+              <div class="module">
+                <span class="dymo-red">MOIS</span>
+                <div class="display-box" data-role="dest-month" data-type="alpha" data-count="3"></div>
+                <span class="sr-only" data-read="month"></span>
+              </div>
+
+              <div class="module">
+                <span class="dymo-red">JOUR</span>
+                <div class="display-box" data-role="dest-day" data-type="num" data-count="2"></div>
+                <span class="sr-only" data-read="day"></span>
+              </div>
+
+              <div class="module">
+                <label class="dymo-red" for="ft-chrono-year">
+                  <span class="edit-dot" aria-hidden="true"></span>ANNÉE
+                </label>
+                <div class="display-box year-box" data-role="dest-year" data-type="num" data-count="4">
+                  <input
+                    id="ft-chrono-year"
+                    name="annee"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]{4}"
+                    maxlength="4"
+                    value=""
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-label="Année de destination, quatre chiffres (jusqu'en __MAX__)"
+                  >
+                </div>
+              </div>
+
+              <div class="module">
+                <span class="dymo-red">CIRCUIT</span>
+                <div class="trigger-well">
+                  <button type="submit" class="btn-validate">VALIDER</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="row-caption">
+              <span class="dymo-black">DATE DE DESTINATION</span>
+            </div>
+          </section>
+
+          <!-- RANGÉE 2 : TEMPS PRÉSENT (VERT · TEMPS RÉEL) -->
+          <section class="circuit-row row-present" aria-label="Temps présent">
+            <div class="rack">
+              <div class="module">
+                <span class="dymo-red">MOIS</span>
+                <div class="display-box" data-role="now-month" data-type="alpha" data-count="3"></div>
+              </div>
+
+              <div class="module">
+                <span class="dymo-red">JOUR</span>
+                <div class="display-box" data-role="now-day" data-type="num" data-count="2"></div>
+              </div>
+
+              <div class="module">
+                <span class="dymo-red">ANNÉE</span>
+                <div class="display-box" data-role="now-year" data-type="num" data-count="4"></div>
+              </div>
+
+              <div class="module">
+                <span class="dymo-red">HEURE</span>
+                <div class="display-box" data-role="now-time"></div>
+              </div>
+            </div>
+
+            <div class="row-caption">
+              <span class="dymo-black">TEMPS PRÉSENT</span>
+            </div>
+          </section>
+
+          <output class="sr-only" aria-live="polite" aria-atomic="true"></output>
+        </form>
+      </div>
+
+      <script>
+        (() => {
+          const root = document.getElementById('ft-destination-circuit');
+          if (!root) return;
+
+          const bezel = root.querySelector('.bezel');
+          const form = root.querySelector('form.panel');
+          const yearInput = root.querySelector('#ft-chrono-year');
+          const submitBtn = root.querySelector('.btn-validate');
+          const feedback = root.querySelector('output');
+
+          const SVG_NS = 'http://www.w3.org/2000/svg';
+          const MONTHS = ['JAN', 'FEV', 'MAR', 'AVR', 'MAI', 'JUN', 'JUL', 'AOU', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+          // ====================================================================
+          // Audio : Extraits vocaux aléatoires au lancement + clavier DTMF
+          // ====================================================================
+          let audioCtx = null;
+          const sonOk = () => { try { const s = window.parent.__fttpSon; return !s || s.actif !== false; } catch (e) { return true; } };
+
+          // Place tes 4 fichiers MP3 dans le même dossier que cette page dans ton app
+          // (ou glisse-dépose tes MP3 directement sur le boîtier pour les tester dans l'aperçu)
+          const SONS_URL = (nom) => new URL('app/static/sons/' + nom + '?v=__V__', window.parent.location.href).href;
+          const VOICE_CLIPS = [
+            SONS_URL('Bon-voyage-Attention-a-la-tete.mp3'),
+            SONS_URL('1-21-giga-watt.mp3'),
+            SONS_URL('Bon-Le-circuit-temporel-est-branche.mp3'),
+            SONS_URL('nomdezeus3.mp3')
+          ];
+          let activeVoiceAudio = null;
+          let lastClipIndex = -1;
+
+          // Permet de tester tes MP3 dans l'aperçu en les glissant-déposant sur le boîtier
+          bezel.addEventListener('dragover', (ev) => {
+            ev.preventDefault();
+          });
+
+          bezel.addEventListener('drop', (ev) => {
+            ev.preventDefault();
+            const files = Array.from(ev.dataTransfer?.files || []).filter(
+              (f) => f.type.startsWith('audio/') || /\.mp3$/i.test(f.name)
+            );
+            if (!files.length) return;
+            VOICE_CLIPS.length = 0;
+            files.forEach((file) => VOICE_CLIPS.push(URL.createObjectURL(file)));
+            lastClipIndex = -1;
+            feedback.textContent = `${files.length} son(s) MP3 chargé(s) pour l'aperçu.`;
+          });
+
+          // Joue un des 4 extraits MP3 au hasard au lancement (sans répétition immédiate)
+          function playRandomVoiceClip() {
+            if (!VOICE_CLIPS.length || !sonOk()) return;
+            try {
+              if (activeVoiceAudio) {
+                activeVoiceAudio.pause();
+                activeVoiceAudio.currentTime = 0;
+              }
+              let idx = Math.floor(Math.random() * VOICE_CLIPS.length);
+              if (VOICE_CLIPS.length > 1 && idx === lastClipIndex) {
+                idx = (idx + 1 + Math.floor(Math.random() * (VOICE_CLIPS.length - 1))) % VOICE_CLIPS.length;
+              }
+              lastClipIndex = idx;
+
+              const clip = new Audio(VOICE_CLIPS[idx]);
+              clip.volume = 0.92;
+              activeVoiceAudio = clip;
+              clip.play().catch(() => {
+                // Ignore silencieusement si les fichiers MP3 ne sont pas encore dans le dossier
+              });
+            } catch {
+              // Ignore les erreurs audio
+            }
+          }
+
+          function getAudioCtx() {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+          }
+
+          // Tonalités DTMF du pavé numérique de la DeLorean (0 à 9)
+          const DTMF_FREQS = {
+            '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+            '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+            '7': [852, 1209], '8': [852, 1336], '9': [852, 1477],
+            '0': [941, 1336]
+          };
+
+          function playKeyBeep(digitChar) {
+            if (!sonOk()) return;
+            try {
+              const ctx = getAudioCtx();
+              if (!ctx) return;
+              const now = ctx.currentTime;
+              const [f1, f2] = DTMF_FREQS[digitChar] || [852, 1336];
+
+              const gain = ctx.createGain();
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.linearRampToValueAtTime(0.05, now + 0.006);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+              gain.connect(ctx.destination);
+
+              [f1, f2].forEach((freq) => {
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.connect(gain);
+                osc.start(now);
+                osc.stop(now + 0.09);
+              });
+            } catch {
+              // Ignore si l'audio est bloqué
+            }
+          }
+
+          // Double buzzer grave d'erreur style années 80
+          function playErrorBuzz() {
+            if (!sonOk()) return;
+            try {
+              const ctx = getAudioCtx();
+              if (!ctx) return;
+              const now = ctx.currentTime;
+              [0, 0.12].forEach((delay) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(140, now + delay);
+                gain.gain.setValueAtTime(0.0001, now + delay);
+                gain.gain.linearRampToValueAtTime(0.055, now + delay + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.095);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + delay);
+                osc.stop(now + delay + 0.1);
+              });
+            } catch {
+              // Ignore
+            }
+          }
+
+          // ====================================================================
+          // Géométrie des afficheurs LED : 7 segments (chiffres) & 14 segments (mois)
+          // ====================================================================
+          const SEG7_SHAPES = [
+            '7,3 29,3 32,6 28,9 8,9 5,6',           // a (haut)
+            '33,7 35,9 33,26 30,29 27,26 29,10',    // b (haut droite)
+            '30,31 33,34 31,50 28,53 25,50 27,34',  // c (bas droite)
+            '7,51 27,51 30,54 26,57 6,57 3,54',     // d (bas) -> sert aussi de curseur clignotant
+            '3,34 6,31 9,34 7,50 4,53 1,50',        // e (bas gauche)
+            '6,10 9,7 12,10 10,26 7,29 4,26',       // f (haut gauche)
+            '9,27 27,27 30,30 27,33 9,33 6,30'      // g (milieu)
+          ];
+
+          const SEG7_MAP = {
+            '0': 'abcdef',
+            '1': 'bc',
+            '2': 'abdeg',
+            '3': 'abcdg',
+            '4': 'bcfg',
+            '5': 'acdfg',
+            '6': 'acdefg',
+            '7': 'abc',
+            '8': 'abcdefg',
+            '9': 'abcdfg',
+            ' ': ''
+          };
+
+          const SEG14_SHAPES = {
+            a: '6,3 34,3 37,6 33,9 7,9 3,6',
+            b: '38,7 40,9 38,26 35,29 32,26 34,10',
+            c: '35,31 38,34 36,50 33,53 30,50 32,34',
+            d: '6,51 34,51 37,54 33,57 7,57 3,54',
+            e: '3,34 6,31 9,34 7,50 4,53 1,50',
+            f: '6,10 9,7 12,10 10,26 7,29 4,26',
+            g1: '9,27 19,27 21,30 19,33 9,33 6,30',
+            g2: '21,27 31,27 34,30 31,33 21,33 19,30',
+            h: '11,11 14,11 19,23 18,26 15,25 10,14',
+            i: '19,10 22,10 22,26 20,28 18,26 18,10',
+            j: '29,11 31,14 25,25 22,26 22,23 26,11',
+            k: '16,35 19,34 19,37 14,49 11,49 10,46',
+            l: '18,34 20,32 22,34 22,50 19,50 18,50',
+            m: '22,34 25,35 30,46 29,49 26,49 22,37'
+          };
+
+          const SEG14_KEYS = Object.keys(SEG14_SHAPES);
+
+          const SEG14_MAP = {
+            A: ['a', 'b', 'c', 'e', 'f', 'g1', 'g2'],
+            C: ['a', 'd', 'e', 'f'],
+            D: ['a', 'b', 'c', 'd', 'i', 'l'],
+            E: ['a', 'd', 'e', 'f', 'g1', 'g2'],
+            F: ['a', 'e', 'f', 'g1'],
+            I: ['a', 'd', 'i', 'l'],
+            J: ['b', 'c', 'd', 'e'],
+            L: ['d', 'e', 'f'],
+            M: ['b', 'c', 'e', 'f', 'h', 'j'],
+            N: ['b', 'c', 'e', 'f', 'h', 'm'],
+            O: ['a', 'b', 'c', 'd', 'e', 'f'],
+            P: ['a', 'b', 'e', 'f', 'g1', 'g2'],
+            R: ['a', 'b', 'e', 'f', 'g1', 'g2', 'm'],
+            S: ['a', 'c', 'd', 'f', 'g1', 'g2'],
+            T: ['a', 'i', 'l'],
+            U: ['b', 'c', 'd', 'e', 'f'],
+            V: ['e', 'f', 'j', 'k'],
+            ' ': []
+          };
+
+          function create7SegSvg() {
+            const svg = document.createElementNS(SVG_NS, 'svg');
+            svg.setAttribute('viewBox', '0 0 36 60');
+            svg.setAttribute('aria-hidden', 'true');
+            const segs = SEG7_SHAPES.map((pts) => {
+              const p = document.createElementNS(SVG_NS, 'polygon');
+              p.setAttribute('points', pts);
+              p.setAttribute('class', 'seg');
+              svg.append(p);
+              return p;
+            });
+            return { svg, segs };
+          }
+
+          function create14SegSvg() {
+            const svg = document.createElementNS(SVG_NS, 'svg');
+            svg.setAttribute('viewBox', '0 0 41 60');
+            svg.setAttribute('aria-hidden', 'true');
+            const segs = SEG14_KEYS.map((key) => {
+              const p = document.createElementNS(SVG_NS, 'polygon');
+              p.setAttribute('points', SEG14_SHAPES[key]);
+              p.setAttribute('class', 'seg');
+              svg.append(p);
+              return p;
+            });
+            return { svg, segs };
+          }
+
+          function mountDisplays(selector) {
+            const el = root.querySelector(selector);
+            const type = el.dataset.type;
+            const count = Number(el.dataset.count);
+            const input = el.querySelector('input');
+            const allSegs = [];
+            for (let i = 0; i < count; i++) {
+              const { svg, segs } = type === 'alpha' ? create14SegSvg() : create7SegSvg();
+              el.insertBefore(svg, input || null);
+              allSegs.push(...segs);
+            }
+            return allSegs;
+          }
+
+          // Montage des afficheurs DESTINATION (Rouge)
+          const destMonthSegs = mountDisplays('[data-role="dest-month"]');
+          const destDaySegs = mountDisplays('[data-role="dest-day"]');
+          const destYearSegs = mountDisplays('[data-role="dest-year"]');
+          const destAllSegs = [...destMonthSegs, ...destDaySegs, ...destYearSegs];
+
+          // Montage des afficheurs TEMPS PRÉSENT (Vert)
+          const nowMonthSegs = mountDisplays('[data-role="now-month"]');
+          const nowDaySegs = mountDisplays('[data-role="now-day"]');
+          const nowYearSegs = mountDisplays('[data-role="now-year"]');
+
+          const nowTimeEl = root.querySelector('[data-role="now-time"]');
+          const nowHourSegs = [];
+          const nowMinSegs = [];
+          for (let i = 0; i < 2; i++) {
+            const { svg, segs } = create7SegSvg();
+            nowTimeEl.append(svg);
+            nowHourSegs.push(...segs);
+          }
+          const colonEl = document.createElement('span');
+          colonEl.className = 'colon';
+          colonEl.setAttribute('aria-hidden', 'true');
+          colonEl.innerHTML = '<i></i><i></i>';
+          nowTimeEl.append(colonEl);
+          for (let i = 0; i < 2; i++) {
+            const { svg, segs } = create7SegSvg();
+            nowTimeEl.append(svg);
+            nowMinSegs.push(...segs);
+          }
+
+          // ====================================================================
+          // Utilitaires de dates et conversion texte -> bits LED
+          // ====================================================================
+          const MAX_YEAR = __MAX__;
+          const pad = (n, len = 2) => String(n).padStart(len, '0');
+          const validYear = (v) => /^[0-9]{4}$/.test(v) && Number(v) >= __MIN__ && Number(v) <= MAX_YEAR;
+
+          // Bloque en temps réel toute saisie qui mènerait au-delà du 31/12/__MAX__ (ou à 0000)
+          const isAllowedYearPrefix = (v) => {
+            if (v === '') return true;
+            if (!/^[0-9]{1,4}$/.test(v)) return false;
+            if (v.length === 4) return validYear(v);
+            return Number(v.padEnd(4, '0')) <= MAX_YEAR;
+          };
+
+          const monthLength = (y, m) =>
+            m === 2
+              ? 28 + Number(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0))
+              : [4, 6, 9, 11].includes(m)
+                ? 30
+                : 31;
+
+          const pickDate = (y) => {
+            let offset = Math.floor(Math.random() * (337 + monthLength(y, 2)));
+            let m = 1;
+            while (offset >= monthLength(y, m)) {
+              offset -= monthLength(y, m);
+              m++;
+            }
+            return { day: offset + 1, month: m };
+          };
+
+          const alphaBits = (str) =>
+            Array.from(str.padEnd(3, ' ')).flatMap((ch) => {
+              const active = SEG14_MAP[ch.toUpperCase()] || [];
+              return SEG14_KEYS.map((k) => active.includes(k));
+            });
+
+          const numBits = (str) =>
+            Array.from(str).flatMap((ch) => {
+              const active = SEG7_MAP[ch] || '';
+              return Array.from('abcdefg', (s) => active.includes(s));
+            });
+
+          function applyBits(segs, bits) {
+            for (let i = 0; i < segs.length; i++) {
+              segs[i].classList.toggle('on', Boolean(bits[i]));
+            }
+          }
+
+          // ====================================================================
+          // État et rendu des circuits temporels
+          // ====================================================================
+          let date = { day: 5, month: 11 }; // Clin d'œil initial : 05 NOV
+          let currentYear = '';
+          let lastValidInput = '';
+          let busy = false;
+
+          function setPanelState(state) {
+            form.classList.remove('is-busy', 'is-error');
+            if (state === 'is-error') {
+              void form.offsetWidth;
+            }
+            if (state) form.classList.add(state);
+          }
+
+          function getDestinationBits() {
+            const monthStr = MONTHS[date.month - 1] || 'NOV';
+            const dayStr = pad(date.day, 2);
+            const yearStr = yearInput.value.padEnd(4, ' ');
+            return [...alphaBits(monthStr), ...numBits(dayStr), ...numBits(yearStr)];
+          }
+
+          // Fait clignoter les marqueurs du bas (segment d = index 3) sur les chiffres d'année vides
+          function updateYearCursors() {
+            const typedLen = yearInput.value.length;
+            for (let digitIdx = 0; digitIdx < 4; digitIdx++) {
+              const bottomSeg = destYearSegs[digitIdx * 7 + 3];
+              const shouldBlink = !busy && digitIdx >= typedLen;
+              bottomSeg.classList.toggle('blink-cursor', shouldBlink);
+            }
+          }
+
+          function renderDestination() {
+            applyBits(destAllSegs, getDestinationBits());
+            updateYearCursors();
+            root.querySelector('[data-read="day"]').textContent = String(date.day);
+            root.querySelector('[data-read="month"]').textContent = MONTHS[date.month - 1];
+          }
+
+          function renderPresentTime() {
+            const now = new Date();
+            applyBits(nowMonthSegs, alphaBits(MONTHS[now.getMonth()]));
+            applyBits(nowDaySegs, numBits(pad(now.getDate(), 2)));
+            applyBits(nowYearSegs, numBits(pad(now.getFullYear(), 4)));
+            applyBits(nowHourSegs, numBits(pad(now.getHours(), 2)));
+            applyBits(nowMinSegs, numBits(pad(now.getMinutes(), 2)));
+            colonEl.classList.toggle('off', now.getSeconds() % 2 === 1);
+          }
+
+          // ====================================================================
+          // Persistance & API d'intégration (OpenAI Widget + CustomEvent)
+          // ====================================================================
+          function restoreState(state) {
+            const s = state?.modelContent;
+            if (
+              busy ||
+              !s ||
+              !validYear(s.annee) ||
+              !Number.isInteger(s.mois) ||
+              s.mois < 1 ||
+              s.mois > 12 ||
+              !Number.isInteger(s.jour) ||
+              s.jour < 1 ||
+              s.jour > monthLength(Number(s.annee), s.mois)
+            ) {
+              return;
+            }
+            date = { day: s.jour, month: s.mois };
+            currentYear = yearInput.value = lastValidInput = s.annee;
+            renderDestination();
+          }
+
+          function emitAndSave() {
+            const payload = {
+              annee: currentYear,
+              jour: date.day,
+              mois: date.month,
+              moisLabel: MONTHS[date.month - 1],
+              formatted: `${MONTHS[date.month - 1]} ${pad(date.day)} ${currentYear}`,
+              iso: `${currentYear}-${pad(date.month)}-${pad(date.day)}`
+            };
+
+            // Événement standard à écouter dans ton application
+            root.dispatchEvent(
+              new CustomEvent('ft:destination-locked', {
+                bubbles: true,
+                detail: payload
+              })
+            );
+
+            // Mémoire de la dernière destination (le cadran la réaffiche s'il est recréé par Streamlit)
+            try { window.parent.__fttpCadran = { annee: payload.annee, jour: payload.jour, mois: payload.mois }; } catch (e) { /* ignoré */ }
+
+            // Pont vers l'app Streamlit : champ caché « dest_pont » (année|horodatage)
+            try {
+              const P = window.parent;
+              const box = P.document.querySelector('.st-key-dest_pont input');
+              if (box) {
+                const setter = Object.getOwnPropertyDescriptor(P.HTMLInputElement.prototype, 'value').set;
+                box.focus({ preventScroll: true });
+                setter.call(box, payload.annee + '|' + Date.now());
+                box.dispatchEvent(new P.Event('input', { bubbles: true }));
+                // React doit enregistrer la saisie avant la touche Entrée qui la valide
+                setTimeout(() => {
+                  ['keydown', 'keypress', 'keyup'].forEach((type) => box.dispatchEvent(
+                    new P.KeyboardEvent(type, { key: 'Enter', code: 'Enter', keyCode: 13, charCode: 13, which: 13, bubbles: true })));
+                }, 150);
+              }
+            } catch (e) { /* hors app : ignoré */ }
+
+            // Après validation : la page glisse doucement vers « Tes films de … » (le temps que l'app les calcule)
+            setTimeout(() => {
+              try {
+                const P = window.parent;
+                const cible = Array.from(P.document.querySelectorAll('.ft-tf-t')).find((e) => /Tes films de/.test(e.textContent));
+                const main = P.document.querySelector('[data-testid="stMain"]');
+                if (!cible || !main) return;
+                const depart = main.scrollTop;
+                const arrivee = Math.max(0, depart + cible.getBoundingClientRect().top - main.getBoundingClientRect().top - 28);
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { main.scrollTo(0, arrivee); return; }
+                // glissement lent : démarrage et arrivée progressifs (easeInOutCubic), 1,6 s à 3 s selon la distance
+                const duree = Math.min(3000, 1600 + Math.abs(arrivee - depart) * 0.9);
+                const t0 = performance.now();
+                const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+                const pas = (now) => {
+                  const x = Math.min(1, (now - t0) / duree);
+                  main.scrollTop = depart + (arrivee - depart) * ease(x);
+                  if (x < 1) P.requestAnimationFrame(pas);
+                };
+                P.requestAnimationFrame(pas);
+              } catch (e) { /* ignoré */ }
+            }, 800);
+
+            // Compatibilité OpenAI widgetState
+            const api = window.openai;
+            if (typeof api?.setWidgetState === 'function') {
+              Promise.resolve(
+                api.setWidgetState({
+                  modelContent: { annee: payload.annee, jour: payload.jour, mois: payload.mois },
+                  privateContent: null
+                })
+              ).catch(() => {});
+            }
+          }
+
+          // ====================================================================
+          // Interactions utilisateur
+          // ====================================================================
+          function handleYearEdit() {
+            const cleaned = yearInput.value.replace(/[^0-9]/g, '').slice(0, 4);
+
+            // Empêche de taper une année supérieure à __MAX__ (après le 31/12/__MAX__)
+            if (!isAllowedYearPrefix(cleaned)) {
+              yearInput.value = lastValidInput;
+              setPanelState('is-error');
+              playErrorBuzz();
+              feedback.textContent = 'Impossible de saisir une date après le 31/12/__MAX__.';
+              return;
+            }
+
+            if (cleaned !== yearInput.value) {
+              yearInput.value = cleaned;
+            }
+            lastValidInput = cleaned;
+
+            if (cleaned.length > 0) {
+              playKeyBeep(cleaned[cleaned.length - 1]);
+            }
+
+            if (validYear(cleaned) && cleaned !== currentYear) {
+              currentYear = cleaned;
+              date = pickDate(Number(currentYear));
+            }
+
+            yearInput.removeAttribute('aria-invalid');
+            setPanelState('');
+            renderDestination();
+            feedback.textContent =
+              cleaned.length === 4
+                ? `Année ${cleaned} saisie. Clique sur VALIDER.`
+                : 'Saisis une année jusqu’en __MAX__ sur quatre chiffres.';
+          }
+
+          yearInput.addEventListener('focus', () => {
+            if (!busy && yearInput.value.length > 0) yearInput.select();
+          });
+
+          yearInput.addEventListener('click', () => {
+            if (!busy && yearInput.value.length > 0) yearInput.select();
+          });
+
+          yearInput.addEventListener('input', handleYearEdit);
+
+          // Validation & séquence lumineuse de verrouillage + lecture aléatoire d'un MP3
+          form.addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            if (busy) return;
+
+            if (!validYear(yearInput.value)) {
+              yearInput.setAttribute('aria-invalid', 'true');
+              setPanelState('is-error');
+              playErrorBuzz();
+              feedback.textContent = 'Saisis une année de __MIN__ à __MAX__ (quatre chiffres).';
+              yearInput.focus();
+              return;
+            }
+
+            if (currentYear !== yearInput.value) {
+              currentYear = yearInput.value;
+              date = pickDate(Number(currentYear));
+            }
+
+            const target = getDestinationBits();
+            const resultText = `${MONTHS[date.month - 1]} ${pad(date.day)} ${yearInput.value}`;
+
+            busy = true;
+            setPanelState('is-busy');
+            updateYearCursors();
+            submitBtn.setAttribute('aria-disabled', 'true');
+            yearInput.readOnly = true;
+
+            // Lance immédiatement un de tes 4 MP3 au hasard
+            playRandomVoiceClip();
+
+            const finish = () => {
+              applyBits(destAllSegs, target);
+              busy = false;
+              yearInput.readOnly = false;
+              submitBtn.removeAttribute('aria-disabled');
+              setPanelState('');
+              updateYearCursors();
+              feedback.textContent = `Destination verrouillée : ${resultText}`;
+              emitAndSave();
+            };
+
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              finish();
+              return;
+            }
+
+            feedback.textContent = 'Calage des circuits temporels…';
+
+            const total = destAllSegs.length;
+            const order = Array.from({ length: total }, (_, i) => i);
+            const start = performance.now();
+            const lead = 320;
+            const step = 18;
+            let lastFlicker = -100;
+            let lockCount = 0;
+            const state = target.slice();
+
+            function frame(now) {
+              const elapsed = now - start;
+              const count = Math.min(total, Math.max(0, Math.floor((elapsed - lead) / step) + 1));
+
+              for (let j = lockCount; j < count; j++) {
+                const pos = order[j];
+                state[pos] = target[pos];
+                destAllSegs[pos].classList.toggle('on', state[pos]);
+              }
+              lockCount = count;
+
+              if (count >= total) {
+                finish();
+                return;
+              }
+
+              if (elapsed - lastFlicker >= 75) {
+                lastFlicker = elapsed;
+                for (let j = count; j < total; j++) {
+                  const pos = order[j];
+                  if (Math.random() < 0.34) {
+                    state[pos] = !state[pos];
+                    destAllSegs[pos].classList.toggle('on', state[pos]);
+                  }
+                }
+              }
+
+              requestAnimationFrame(frame);
+            }
+
+            requestAnimationFrame(frame);
+          });
+
+          // ====================================================================
+          // Initialisation
+          // ====================================================================
+          renderDestination();
+          renderPresentTime();
+          setInterval(renderPresentTime, 1000);
+          if (window.frameElement && 'ResizeObserver' in window) {
+            const ajuster = () => {
+              const boitier = bezel.getBoundingClientRect().height;
+              if (boitier < 50) return;  // onglet masqué : rien à mesurer
+              const h = Math.ceil(boitier) + 14 + 'px';
+              window.frameElement.style.height = h;
+              // le conteneur Streamlit garde sinon sa hauteur d'origine (380 px) : vide sous le cadran ou chevauchement
+              const bloc = window.frameElement.closest('[data-testid="stElementContainer"]');
+              if (bloc) { bloc.style.height = h; bloc.style.flex = '0 0 auto'; }
+            };
+            new ResizeObserver(ajuster).observe(bezel);
+            ajuster();
+          }
+          feedback.textContent = 'Saisis une année (jusqu’en __MAX__) dans ANNÉE, puis clique sur VALIDER.';
+
+          let memoire = null;
+          try { memoire = window.parent.__fttpCadran || null; } catch (e) { /* ignoré */ }
+          restoreState(window.openai?.widgetState || (memoire && { modelContent: memoire }));
+          window.addEventListener('openai:set_globals', (ev) => {
+            if (ev.detail?.globals?.widgetState) {
+              restoreState(ev.detail.globals.widgetState);
+            }
+          });
+        })();
+      </script>
+    </div>
+</body></html>

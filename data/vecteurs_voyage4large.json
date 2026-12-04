@@ -1,0 +1,16 @@
+{
+  "modele": "voyage-4-large",
+  "revision": "alias API, révision des poids non exposée",
+  "texte": "bilingue_mots_cles",
+  "input_type": "document",
+  "dimension": 2048,
+  "nb_films": 7356,
+  "format": "float16",
+  "sha256_catalogue": "27d81337e926003f504b63b87a579685c059a7f91282cc3071ff6876d0a2555f",
+  "sha256_corpus": "17ff08f9d5ef29c015fbf47e7f5b70949a848e427b915a2084010022486213f2",
+  "sha256_vecteurs": "14e95c70c6a71613ffc0bd8788fda9eb0acaa80d0fe3acaa21e7ac51c3b60361",
+  "tokens_api": 1700703,
+  "protocole": "1.4",
+  "catalogue": "Catalogue_CNC_VF.csv",
+  "nb_colonnes_catalogue": 53
+}

@@ -1,32 +1,12 @@
 # Environnement Python
 .venv/
 __pycache__/
-.ipynb_checkpoints/
-.env
 *.pyc
-
-# Données brutes
-data/raw/*
-!data/raw/.gitkeep
-
-# Données intermédiaires
-data/interim/*
-!data/interim/.gitkeep
-
-# Données traitées
-data/processed/*
-!data/processed/.gitkeep
-
-# Logs d'exécution
-*.log
-
-# Secrets Streamlit
-app/.streamlit/secrets.toml
-
-# Base des membres
-app/data/*.db
-app/data/*.db-wal
-app/data/*.db-shm
-
-# Index de recherche générés
-app/static/recherche_*.json
+# Secrets (code admin réel)
+.streamlit/secrets.toml
+# Base des membres : données personnelles, jamais dans Git (recréée automatiquement au lancement)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+# Index de recherche (recréé automatiquement depuis le catalogue)
+static/recherche_*.json

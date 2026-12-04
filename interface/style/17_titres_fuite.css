@@ -1,0 +1,21 @@
+/* Titres « Ligne de fuite » : logo à gauche, titre Kanit italique ivoire, filet orange → fuchsia, sous-titre aligné sur le titre */
+.ft-tf{display:flex;align-items:flex-start;gap:.85rem;margin:1.6rem 0 .8rem;--tf-h:42px;--tf-fs:2rem}
+.ft-tf-page{margin:.6rem 0 1rem;--tf-h:58px;--tf-fs:clamp(2.6rem,4vw,3.1rem)}
+.ft-tf-logo{flex:0 0 auto;height:var(--tf-h);width:auto;max-width:none;object-fit:contain;display:block}
+.ft-tf-avatar{display:flex;align-items:center;justify-content:center;height:var(--tf-h)}
+.ft-tf-avatar img{height:calc(var(--tf-h) - 6px);width:calc(var(--tf-h) - 6px)}
+.ft-tf-corps{flex:1 1 auto;min-width:0}
+.ft-tf-ligne{display:flex;flex-wrap:wrap;align-items:center;column-gap:.9rem;row-gap:.3rem;min-height:var(--tf-h)}
+.ft-tf h1.ft-tf-t,.ft-tf h2.ft-tf-t,.ft-tf h3.ft-tf-t{flex:0 1 auto;min-width:0;margin:0!important;padding:0!important;
+ font-family:'Kanit','Segoe UI Black','Arial Black',sans-serif!important;font-style:italic;font-weight:800!important;
+ font-size:var(--tf-fs)!important;line-height:1.1;letter-spacing:.005em;color:#FFF1D6;overflow-wrap:break-word}
+.ft-tf-fil{flex:1 1 56px;min-width:56px;height:2px;border-radius:2px;background:linear-gradient(90deg,#FFAA19,#F320AF)}
+.ft-tf-st{margin:.25rem 0 0;color:var(--ft-doux);font-size:1rem;line-height:1.4}
+@media (max-width:640px){
+ .ft-tf{gap:.6rem;--tf-h:30px;--tf-fs:1.5rem}
+ .ft-tf-page{--tf-h:40px;--tf-fs:1.95rem}
+ .ft-tf-ligne{column-gap:.6rem}
+ .ft-tf-fil{height:1px}
+ .ft-tf-st{font-size:.92rem}
+}
+@media (max-width:360px){.ft-tf-rub .ft-tf-fil{display:none}}
